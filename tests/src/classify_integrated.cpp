@@ -572,18 +572,13 @@ TEST_F(ClassifyIntegratedTrainErrorTest, ZeroColumns) {
 }
 
 TEST_F(ClassifyIntegratedTrainErrorTest, AbsentLabels) {
-    auto lcopy = labels;
-
     std::vector<singlepp::TrainIntegratedInput<double, int, int> > integrated_inputs;
     integrated_inputs.reserve(nrefs);
+    std::vector<std::vector<int> > empty_labels(nrefs);
     for (std::size_t r = 0; r < nrefs; ++r) {
         auto markers = simulate_markers(num_labels[r], references[r]->nrow(), 25, 999 + r);
-        auto& curlab = lcopy[r];
-        const auto nlabs = markers.size();
-        for (auto& l : curlab) {
-            l = 1 + (l % (nlabs - 1)); // incrementing so that no profiles are assigned to label 0.
-        }
-        integrated_inputs.push_back(singlepp::prepare_integrated_input<double, int>(references[r], curlab.data(), std::move(markers)));
+        empty_labels[r].resize(references[r]->ncol(), num_labels[r] - 1); // only the last label has any samples.
+        integrated_inputs.push_back(singlepp::prepare_integrated_input<double, int>(references[r], empty_labels[r].data(), std::move(markers)));
     }
 
     std::string msg;

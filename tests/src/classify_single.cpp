@@ -470,13 +470,10 @@ TEST(ClassifySingle, TrainError) {
     }
 
     {
-        auto lcopy = labels;
-        for (auto& l : lcopy) {
-            l = 1 + (l % (nlabels - 1)); // ensure that no profiles are assigned to label = 0.
-        }
+        std::vector<int> empty_labels(nrefs); // only the first label has any samples.
         std::string msg;
         try {
-            singlepp::train_single(*refs, lcopy.data(), markers, bopt);
+            singlepp::train_single(*refs, empty_labels.data(), markers, bopt);
         } catch (std::exception& e) {
             msg = e.what();
         }
