@@ -164,7 +164,7 @@ $(function(){ initResizable(false); });
 <div class="line"><a id="l00090" name="l00090"></a><span class="lineno">   90</span>    {</div>
 <div class="line"><a id="l00091" name="l00091"></a><span class="lineno">   91</span>        assert(is_sorted_unique(<a class="code hl_function" href="classsinglepp_1_1TrainedSingle.html#a1669f0a8d2e082a9f62d05689650f23a">subset</a>.size(), <a class="code hl_function" href="classsinglepp_1_1TrainedSingle.html#a1669f0a8d2e082a9f62d05689650f23a">subset</a>.data()));</div>
 <div class="line"><a id="l00092" name="l00092"></a><span class="lineno">   92</span> </div>
-<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>        <span class="keyword">const</span> <span class="keyword">auto</span> nlabels = my_built.dense.has_value() ? my_built.dense-&gt;size() : my_built.sparse-&gt;size();</div>
+<div class="line"><a id="l00093" name="l00093"></a><span class="lineno">   93</span>        [[maybe_unused]] <span class="keyword">const</span> <span class="keyword">auto</span> nlabels = my_built.dense.has_value() ? my_built.dense-&gt;size() : my_built.sparse-&gt;size();</div>
 <div class="line"><a id="l00094" name="l00094"></a><span class="lineno">   94</span>        assert(sanisizer::is_equal(my_markers.size(), nlabels));</div>
 <div class="line"><a id="l00095" name="l00095"></a><span class="lineno">   95</span>        <span class="keywordflow">for</span> ([[maybe_unused]] <span class="keyword">const</span> <span class="keyword">auto</span>&amp; mm : my_markers) {</div>
 <div class="line"><a id="l00096" name="l00096"></a><span class="lineno">   96</span>            assert(sanisizer::is_equal(mm.size(), nlabels));</div>
