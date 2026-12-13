@@ -516,7 +516,10 @@ BuiltReference<Index_, Float_> build_reference_raw(
     RankedVectorFiller<ref_sparse_, Index_> filler(subset);
     tatami::parallelize([&](int, Index_ start, Index_ len) {
         tatami::VectorPtr<Index_> subset_ptr(tatami::VectorPtr<Index_>{}, &subset);
-        auto ext = tatami::consecutive_extractor<ref_sparse_>(ref, false, start, len, std::move(subset_ptr));
+        tatami::Options opt;
+        opt.sparse_ordered_index = false; // doesn't need ordering as fill_ranks() will resort by value anyway.
+        auto ext = tatami::consecutive_extractor<ref_sparse_>(ref, false, start, len, std::move(subset_ptr), opt);
+
         auto vbuffer = sanisizer::create<std::vector<Value_> >(num_markers);
         auto ibuffer = [&](){
             if constexpr(ref_sparse_) {

@@ -280,7 +280,9 @@ void annotate_cells_single_raw(
 
     tatami::parallelize([&](int, Index_ start, Index_ length) {
         tatami::VectorPtr<Index_> subset_ptr(tatami::VectorPtr<Index_>{}, &subset);
-        auto ext = tatami::consecutive_extractor<query_sparse_>(test, false, start, length, std::move(subset_ptr));
+        tatami::Options opt;
+        opt.sparse_ordered_index = false; // doesn't need ordering as fill_ranks() will resort by value anyway.
+        auto ext = tatami::consecutive_extractor<query_sparse_>(test, false, start, length, std::move(subset_ptr), opt);
 
         auto vbuffer = sanisizer::create<std::vector<Value_> >(num_markers);
         auto ibuffer = [&](){

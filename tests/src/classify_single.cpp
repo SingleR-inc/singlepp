@@ -2,6 +2,7 @@
 
 #include "singlepp/classify_single.hpp"
 #include "tatami/tatami.hpp"
+#include "tatami_test/tatami_test.hpp"
 
 #include "mock_markers.h"
 #include "spawn_matrix.h"
@@ -94,6 +95,19 @@ static void check_almost_equal_sparse_results(
     }
 }
 
+static void check_identical_results(
+    const singlepp::ClassifySingleResults<int, double>& expected,
+    const singlepp::ClassifySingleResults<int, double>& results
+) {
+    EXPECT_EQ(expected.best, results.best);
+    EXPECT_EQ(expected.delta, results.delta);
+    const std::size_t nlabels = results.scores.size();
+    ASSERT_EQ(expected.scores.size(), nlabels);
+    for (std::size_t l = 0; l < nlabels; ++l) {
+        EXPECT_EQ(expected.scores[l], results.scores[l]);
+    }
+}
+
 TEST_P(ClassifySingleSimpleTest, Sparse) {
     auto param = GetParam();
     int top = std::get<0>(param);
@@ -104,27 +118,51 @@ TEST_P(ClassifySingleSimpleTest, Sparse) {
     size_t nlabels = 4;
     auto markers = mock_pairwise_markers<int>(nlabels, top, ngenes, /* seed = */ base_seed + 69); 
 
-    int ntest = 11;
-    auto test = spawn_sparse_matrix(ngenes, ntest, /* seed = */ base_seed + 42, /* density = */ 0.24);
-    auto stest = tatami::convert_to_compressed_sparse<double, int>(*test, true, {});
+    int ntest = 19;
+    auto dense_test = spawn_sparse_matrix(ngenes, ntest, /* seed = */ base_seed + 42, /* density = */ 0.24);
+    auto sparse_test = tatami::convert_to_compressed_sparse<double, int>(*dense_test, true, {});
 
-    size_t nrefs = 51;
+    size_t nrefs = 31;
     auto labels = spawn_labels(nrefs, nlabels, /* seed = */ base_seed + 1000);
-    auto refs = spawn_sparse_matrix(ngenes, nrefs, /* seed = */ base_seed + 100, /* density = */ 0.26);
-    auto srefs = tatami::convert_to_compressed_sparse<double, int>(*refs, true, {});
+    auto dense_ref = spawn_sparse_matrix(ngenes, nrefs, /* seed = */ base_seed + 100, /* density = */ 0.26);
+    auto sparse_ref = tatami::convert_to_compressed_sparse<double, int>(*dense_ref, true, {});
 
-    auto trained = singlepp::train_single(*refs, labels.data(), markers, {});
-    auto expected = singlepp::classify_single<int>(*test, trained, {});
+    singlepp::ClassifySingleOptions<double> copt;
+    copt.fine_tune = false;
+    copt.quantile = quantile;
 
-    auto sparse_to_dense = singlepp::classify_single<int>(*stest, trained, {});
-    check_almost_equal_sparse_results(ntest, nlabels, expected, sparse_to_dense);
+    auto sparse_trained = singlepp::train_single(*sparse_ref, labels.data(), markers, {});
+    auto res_sparse2sparse = singlepp::classify_single<int>(*sparse_test, sparse_trained, copt);
 
-    auto sparse_trained = singlepp::train_single(*srefs, labels.data(), markers, {});
-    auto dense_to_sparse = singlepp::classify_single<int>(*test, sparse_trained, {});
-    check_almost_equal_sparse_results(ntest, nlabels, expected, dense_to_sparse);
+    // Check for near-equality for all dense/sparse combinations.
+    {
+        auto dense_trained = singlepp::train_single(*dense_ref, labels.data(), markers, {});
+        auto expected = singlepp::classify_single<int>(*dense_test, dense_trained, copt);
+        check_almost_equal_sparse_results(ntest, nlabels, expected, res_sparse2sparse);
 
-    auto sparse_to_sparse = singlepp::classify_single<int>(*test, sparse_trained, {});
-    check_almost_equal_sparse_results(ntest, nlabels, expected, sparse_to_sparse);
+        auto res_sparse2dense = singlepp::classify_single<int>(*sparse_test, dense_trained, copt);
+        check_almost_equal_sparse_results(ntest, nlabels, expected, res_sparse2dense);
+
+        auto res_dense2sparse = singlepp::classify_single<int>(*dense_test, sparse_trained, copt);
+        check_almost_equal_sparse_results(ntest, nlabels, expected, res_dense2sparse);
+    }
+
+    // Check for exact equality when sparse non-zeros are not ordered.
+    {
+        tatami_test::ReversedIndicesWrapper<double, int> wrap_test(sparse_test);
+        tatami_test::ReversedIndicesWrapper<double, int> wrap_ref(sparse_ref);
+        auto wtrained = singlepp::train_single(wrap_ref, labels.data(), markers, {});
+        const auto& expected = res_sparse2sparse;
+
+        auto res_sparse2wrap = singlepp::classify_single<int>(*sparse_test, wtrained, copt);
+        check_identical_results(expected, res_sparse2wrap);
+
+        auto res_wrap2sparse = singlepp::classify_single<int>(wrap_test, sparse_trained, copt);
+        check_identical_results(expected, res_wrap2sparse);
+
+        auto res_wrap2wrap = singlepp::classify_single<int>(wrap_test, wtrained, copt);
+        check_identical_results(expected, res_wrap2wrap);
+    }
 }
 
 INSTANTIATE_TEST_SUITE_P(

@@ -237,7 +237,9 @@ void train_integrated_per_reference_simple(
         // 'universe' technically refers to the row indices of the test matrix,
         // but in simple mode, the rows of the test and reference are the same, so we can use it directly here.
         tatami::VectorPtr<Index_> universe_ptr(tatami::VectorPtr<Index_>{}, &universe);
-        auto ext = tatami::consecutive_extractor<ref_sparse_>(ref, false, start, len, std::move(universe_ptr)); 
+        tatami::Options opt;
+        opt.sparse_ordered_index = false; // doesn't need ordering as fill_ranks() will resort by value anyway.
+        auto ext = tatami::consecutive_extractor<ref_sparse_>(ref, false, start, len, std::move(universe_ptr), opt);
 
         for (Index_ c = start, end = start + len; c < end; ++c) {
             tmp_ranked.clear();

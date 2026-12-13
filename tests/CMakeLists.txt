@@ -11,11 +11,18 @@ FetchContent_Declare(
   GIT_TAG master
 )
 
+FetchContent_Declare(
+  tatami_test
+  GIT_REPOSITORY https://github.com/tatami-inc/tatami_test
+  GIT_TAG master
+)
+
 # For Windows: Prevent overriding the parent project's compiler/linker settings
 set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest)
 
 FetchContent_MakeAvailable(quickstats)
+FetchContent_MakeAvailable(tatami_test)
 
 add_executable(
     libtest 
@@ -31,7 +38,7 @@ add_executable(
     src/utils.cpp
 )
 
-target_link_libraries(libtest gtest_main singlepp quickstats)
+target_link_libraries(libtest gtest_main singlepp quickstats tatami_test)
 target_compile_options(libtest PRIVATE -Wall -Werror -Wpedantic -Wextra)
 
 option(CODE_COVERAGE "Enable coverage testing" OFF)

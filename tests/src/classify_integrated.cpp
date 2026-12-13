@@ -3,6 +3,8 @@
 #include "singlepp/classify_integrated.hpp"
 #include "singlepp/classify_single.hpp"
 
+#include "tatami_test/tatami_test.hpp"
+
 #include "spawn_matrix.h"
 #include "mock_markers.h"
 #include "naive_method.h"
@@ -270,6 +272,19 @@ protected:
             check_almost_equal_vectors(expected.scores[l], results.scores[l]);
         }
     }
+
+    void check_identical_results(
+        const singlepp::ClassifyIntegratedResults<int, double>& expected,
+        const singlepp::ClassifyIntegratedResults<int, double>& results
+    ) {
+        EXPECT_EQ(expected.best, results.best);
+        EXPECT_EQ(expected.delta, results.delta);
+        const std::size_t nlabels = results.scores.size();
+        ASSERT_EQ(expected.scores.size(), nlabels);
+        for (std::size_t l = 0; l < nlabels; ++l) {
+            EXPECT_EQ(expected.scores[l], results.scores[l]);
+        }
+    }
 };
 
 TEST_P(ClassifyIntegratedSparseTest, Basic) {
@@ -281,20 +296,19 @@ TEST_P(ClassifyIntegratedSparseTest, Basic) {
     // Creating the integrated set of references.
     std::vector<singlepp::TrainedSingle<int, double> > prebuilts;
     prebuilts.reserve(nrefs); // ensure that no reallocations happen that might invalidate pointers in the integrated_inputs.
-    std::vector<singlepp::TrainIntegratedInput<double, int, int> > dense_integrated_inputs, sparse_integrated_inputs;
+    std::vector<singlepp::TrainIntegratedInput<double, int, int> > dense_integrated_inputs, sparse_integrated_inputs, wrap_integrated_inputs;
     dense_integrated_inputs.reserve(nrefs);
     sparse_integrated_inputs.reserve(nrefs);
+    wrap_integrated_inputs.reserve(nrefs);
 
     for (std::size_t r = 0; r < nrefs; ++r) {
         const auto labptr = labels[r].data();
         auto markers = simulate_markers(num_labels[r], ngenes, ntop, base_seed + r);
         dense_integrated_inputs.push_back(singlepp::prepare_integrated_input<double, int>(dense_references[r], labptr, markers));
-        sparse_integrated_inputs.push_back(singlepp::prepare_integrated_input<double, int>(sparse_references[r], labptr, std::move(markers)));
+        sparse_integrated_inputs.push_back(singlepp::prepare_integrated_input<double, int>(sparse_references[r], labptr, markers));
+        auto wrapped = std::make_shared<tatami_test::ReversedIndicesWrapper<double, int> >(sparse_references[r]);
+        wrap_integrated_inputs.push_back(singlepp::prepare_integrated_input<double, int>(std::move(wrapped), labptr, std::move(markers)));
     }
-
-    singlepp::TrainIntegratedOptions iopt;
-    auto dense_integrated = singlepp::train_integrated(dense_integrated_inputs, iopt);
-    auto sparse_integrated = singlepp::train_integrated(sparse_integrated_inputs, iopt);
 
     // Mocking up some of the best choices.
     auto chosen = mock_best_choices(ntest, num_labels, /* seed = */ base_seed);
@@ -302,16 +316,39 @@ TEST_P(ClassifyIntegratedSparseTest, Basic) {
 
     singlepp::ClassifyIntegratedOptions<double> copt;
     copt.quantile = quantile;
-    auto expected = singlepp::classify_integrated<int>(*dense_test, chosen_ptrs, dense_integrated, copt);
 
-    auto sparse_to_dense = singlepp::classify_integrated<int>(*sparse_test, chosen_ptrs, dense_integrated, copt);
-    check_almost_equal_sparse_results(expected, sparse_to_dense);
+    singlepp::TrainIntegratedOptions iopt;
+    auto sparse_integrated = singlepp::train_integrated(sparse_integrated_inputs, iopt);
+    auto res_sparse2sparse = singlepp::classify_integrated<int>(*sparse_test, chosen_ptrs, sparse_integrated, copt);
 
-    auto dense_to_sparse = singlepp::classify_integrated<int>(*dense_test, chosen_ptrs, sparse_integrated, copt);
-    check_almost_equal_sparse_results(expected, dense_to_sparse);
+    // Check for near-equality between dense and sparse results.
+    {
+        auto dense_integrated = singlepp::train_integrated(dense_integrated_inputs, iopt);
+        auto expected = singlepp::classify_integrated<int>(*dense_test, chosen_ptrs, dense_integrated, copt);
+        check_almost_equal_sparse_results(expected, res_sparse2sparse);
 
-    auto sparse_to_sparse = singlepp::classify_integrated<int>(*sparse_test, chosen_ptrs, sparse_integrated, copt);
-    check_almost_equal_sparse_results(expected, sparse_to_sparse);
+        auto res_sparse2dense = singlepp::classify_integrated<int>(*sparse_test, chosen_ptrs, dense_integrated, copt);
+        check_almost_equal_sparse_results(expected, res_sparse2dense);
+
+        auto res_dense2sparse = singlepp::classify_integrated<int>(*dense_test, chosen_ptrs, sparse_integrated, copt);
+        check_almost_equal_sparse_results(expected, res_dense2sparse);
+    }
+
+    // Check for exact equality when sparse non-zeros are not ordered.
+    {
+        tatami_test::ReversedIndicesWrapper<double, int> wrap_test(sparse_test);
+        auto wrap_integrated = singlepp::train_integrated(wrap_integrated_inputs, iopt);
+        const auto& expected = res_sparse2sparse;
+
+        auto res_sparse2wrap = singlepp::classify_integrated<int>(*sparse_test, chosen_ptrs, wrap_integrated, copt);
+        check_identical_results(expected, res_sparse2wrap);
+
+        auto res_wrap2sparse = singlepp::classify_integrated<int>(wrap_test, chosen_ptrs, sparse_integrated, copt);
+        check_identical_results(expected, res_wrap2sparse);
+
+        auto res_wrap2wrap = singlepp::classify_integrated<int>(wrap_test, chosen_ptrs, wrap_integrated, copt);
+        check_identical_results(expected, res_wrap2wrap);
+    }
 }
 
 INSTANTIATE_TEST_SUITE_P(

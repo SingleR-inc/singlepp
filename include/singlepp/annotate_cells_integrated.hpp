@@ -341,7 +341,9 @@ void annotate_cells_integrated_raw(
         // We perform an indexed extraction, so all subsequent indices
         // will refer to indices into this subset (i.e., 'universe').
         tatami::VectorPtr<Index_> universe_ptr(tatami::VectorPtr<Index_>{}, &subset);
-        auto mat_work = tatami::consecutive_extractor<query_sparse_>(test, false, start, len, std::move(universe_ptr));
+        tatami::Options opt;
+        opt.sparse_ordered_index = false; // doesn't need ordering as fill_ranks() will resort by value anyway.
+        auto mat_work = tatami::consecutive_extractor<query_sparse_>(test, false, start, len, std::move(universe_ptr), opt);
 
         for (Index_ i = start, end = start + len; i < end; ++i) {
             const auto info = [&](){
