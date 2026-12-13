@@ -434,7 +434,7 @@ TEST(ClassifySingle, TrainError) {
     {
         auto lcopy = labels;
         for (auto& l : lcopy) {
-            ++l; // incrementing so that no profiles are assigned to label = 0.
+            l = 1 + (l % (nlabels - 1)); // ensure that no profiles are assigned to label = 0.
         }
         std::string msg;
         try {

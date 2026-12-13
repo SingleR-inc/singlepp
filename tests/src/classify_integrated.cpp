@@ -542,8 +542,9 @@ TEST_F(ClassifyIntegratedTrainErrorTest, AbsentLabels) {
     for (std::size_t r = 0; r < nrefs; ++r) {
         auto markers = simulate_markers(num_labels[r], references[r]->nrow(), 25, 999 + r);
         auto& curlab = lcopy[r];
+        const auto nlabs = markers.size();
         for (auto& l : curlab) {
-            ++l; // incrementing so that no profiles are assigned to label 0.
+            l = 1 + (l % (nlabs - 1)); // incrementing so that no profiles are assigned to label 0.
         }
         integrated_inputs.push_back(singlepp::prepare_integrated_input<double, int>(references[r], curlab.data(), std::move(markers)));
     }
