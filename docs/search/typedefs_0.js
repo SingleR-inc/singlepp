@@ -77,6 +77,5 @@ var searchData=
   ['delayedunaryisometricsubstitutenotequalvectorhelper_74',['DelayedUnaryIsometricSubstituteNotEqualVectorHelper',['https://tatami-inc.github.io/tatami/namespacetatami.html#abf285b6e52c66ec11445d6a69a6bdd50',1,'tatami']]],
   ['delayedunaryisometricsubtractscalarhelper_75',['DelayedUnaryIsometricSubtractScalarHelper',['https://tatami-inc.github.io/tatami/namespacetatami.html#af4809abe02f2d2f90ee7404f42b7b777',1,'tatami']]],
   ['delayedunaryisometricsubtractvectorhelper_76',['DelayedUnaryIsometricSubtractVectorHelper',['https://tatami-inc.github.io/tatami/namespacetatami.html#a78329812c3ab5ada1be83f590a96c18a',1,'tatami']]],
-  ['denseextractor_77',['DenseExtractor',['https://tatami-inc.github.io/tatami/namespacetatami.html#a92f2deb44e0a3cb1c569a379c6facbf0',1,'tatami']]],
-  ['difference_5ftype_78',['difference_type',['https://tatami-inc.github.io/tatami/structtatami_1_1SomeNumericArray_1_1Iterator.html#aefb9a8cadab1f35ebe83a01e76c2520f',1,'tatami::SomeNumericArray::Iterator']]]
+  ['denseextractor_77',['DenseExtractor',['https://tatami-inc.github.io/tatami/namespacetatami.html#a92f2deb44e0a3cb1c569a379c6facbf0',1,'tatami']]]
 ];

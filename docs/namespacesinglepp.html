@@ -148,9 +148,6 @@ Typedefs</h2></td></tr>
 <tr class="memitem:a231777a440acf10c4f38264e9c36a4e2" id="r_a231777a440acf10c4f38264e9c36a4e2"><td class="memTemplParams" colspan="2">template&lt;typename Index_  = DefaultIndex&gt; </td></tr>
 <tr class="memitem:a231777a440acf10c4f38264e9c36a4e2"><td class="memTemplItemLeft" align="right" valign="top">using&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="#a231777a440acf10c4f38264e9c36a4e2">PerLabelMarkers</a> = std::vector&lt;std::vector&lt;Index_&gt; &gt;</td></tr>
 <tr class="separator:a231777a440acf10c4f38264e9c36a4e2"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ae0c63a73c7c40ad5e6f47ef0f9abac5d" id="r_ae0c63a73c7c40ad5e6f47ef0f9abac5d"><td class="memTemplParams" colspan="2">template&lt;typename Index_  = DefaultIndex&gt; </td></tr>
-<tr class="memitem:ae0c63a73c7c40ad5e6f47ef0f9abac5d"><td class="memTemplItemLeft" align="right" valign="top">using&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="#ae0c63a73c7c40ad5e6f47ef0f9abac5d">Intersection</a> = std::vector&lt;std::pair&lt;Index_, Index_&gt; &gt;</td></tr>
-<tr class="separator:ae0c63a73c7c40ad5e6f47ef0f9abac5d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a75885e26a4870572229427b4acc3e74f" id="r_a75885e26a4870572229427b4acc3e74f"><td class="memItemLeft" align="right" valign="top">typedef int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a75885e26a4870572229427b4acc3e74f">DefaultIndex</a></td></tr>
 <tr class="separator:a75885e26a4870572229427b4acc3e74f"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a16859be67879a6e0650877f12edd9f14" id="r_a16859be67879a6e0650877f12edd9f14"><td class="memItemLeft" align="right" valign="top">typedef int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a16859be67879a6e0650877f12edd9f14">DefaultLabel</a></td></tr>
@@ -174,12 +171,6 @@ Functions</h2></td></tr>
 <tr class="memitem:a1c482c08a1cfd9a4eb0ff5b08314ed7e" id="r_a1c482c08a1cfd9a4eb0ff5b08314ed7e"><td class="memTemplParams" colspan="2">template&lt;typename Float_  = double, typename Value_ , typename Index_ , typename Label_ &gt; </td></tr>
 <tr class="memitem:a1c482c08a1cfd9a4eb0ff5b08314ed7e"><td class="memTemplItemLeft" align="right" valign="top"><a class="el" href="classsinglepp_1_1TrainedSingle.html">TrainedSingle</a>&lt; Index_, Float_ &gt;&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="#a1c482c08a1cfd9a4eb0ff5b08314ed7e">train_single</a> (const <a class="elRef" href="https://tatami-inc.github.io/tatami/classtatami_1_1Matrix.html">tatami::Matrix</a>&lt; Value_, Index_ &gt; &amp;ref, const Label_ *labels, <a class="el" href="#a0e41c4e40bb27ab5ec9325947fc72575">PairwiseMarkers</a>&lt; Index_ &gt; markers, const <a class="el" href="structsinglepp_1_1TrainSingleOptions.html">TrainSingleOptions</a> &amp;options)</td></tr>
 <tr class="separator:a1c482c08a1cfd9a4eb0ff5b08314ed7e"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:abdbc69eeb6b200b23176e77e2a70cd3b" id="r_abdbc69eeb6b200b23176e77e2a70cd3b"><td class="memTemplParams" colspan="2">template&lt;typename Float_  = double, typename Index_ , typename Value_ , typename Label_ &gt; </td></tr>
-<tr class="memitem:abdbc69eeb6b200b23176e77e2a70cd3b"><td class="memTemplItemLeft" align="right" valign="top"><a class="el" href="classsinglepp_1_1TrainedSingle.html">TrainedSingle</a>&lt; Index_, Float_ &gt;&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="#abdbc69eeb6b200b23176e77e2a70cd3b">train_single</a> (Index_ test_nrow, const <a class="el" href="#ae0c63a73c7c40ad5e6f47ef0f9abac5d">Intersection</a>&lt; Index_ &gt; &amp;intersection, const <a class="elRef" href="https://tatami-inc.github.io/tatami/classtatami_1_1Matrix.html">tatami::Matrix</a>&lt; Value_, Index_ &gt; &amp;ref, const Label_ *labels, <a class="el" href="#a0e41c4e40bb27ab5ec9325947fc72575">PairwiseMarkers</a>&lt; Index_ &gt; markers, std::vector&lt; Index_ &gt; *ref_subset, const <a class="el" href="structsinglepp_1_1TrainSingleOptions.html">TrainSingleOptions</a> &amp;options)</td></tr>
-<tr class="separator:abdbc69eeb6b200b23176e77e2a70cd3b"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aa2fa68af74db6ddf82a164d830fd73c2" id="r_aa2fa68af74db6ddf82a164d830fd73c2"><td class="memTemplParams" colspan="2">template&lt;typename Float_  = double, typename Index_ , typename Id_ , typename Value_ , typename Label_ &gt; </td></tr>
-<tr class="memitem:aa2fa68af74db6ddf82a164d830fd73c2"><td class="memTemplItemLeft" align="right" valign="top"><a class="el" href="classsinglepp_1_1TrainedSingle.html">TrainedSingle</a>&lt; Index_, Float_ &gt;&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="#aa2fa68af74db6ddf82a164d830fd73c2">train_single</a> (Index_ test_nrow, const Id_ *test_id, const <a class="elRef" href="https://tatami-inc.github.io/tatami/classtatami_1_1Matrix.html">tatami::Matrix</a>&lt; Value_, Index_ &gt; &amp;ref, const Id_ *ref_id, const Label_ *labels, <a class="el" href="#a0e41c4e40bb27ab5ec9325947fc72575">PairwiseMarkers</a>&lt; Index_ &gt; markers, std::vector&lt; Index_ &gt; *ref_subset, const <a class="el" href="structsinglepp_1_1TrainSingleOptions.html">TrainSingleOptions</a> &amp;options)</td></tr>
-<tr class="separator:aa2fa68af74db6ddf82a164d830fd73c2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a60f705dc3fdc122139e2102713e7ec41" id="r_a60f705dc3fdc122139e2102713e7ec41"><td class="memTemplParams" colspan="2">template&lt;typename Value_ , typename Index_ , typename Label_ , typename RefLabel_ , typename Float_ &gt; </td></tr>
 <tr class="memitem:a60f705dc3fdc122139e2102713e7ec41"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="#a60f705dc3fdc122139e2102713e7ec41">classify_integrated</a> (const <a class="elRef" href="https://tatami-inc.github.io/tatami/classtatami_1_1Matrix.html">tatami::Matrix</a>&lt; Value_, Index_ &gt; &amp;test, const std::vector&lt; const Label_ * &gt; &amp;assigned, const <a class="el" href="classsinglepp_1_1TrainedIntegrated.html">TrainedIntegrated</a>&lt; Index_ &gt; &amp;trained, <a class="el" href="structsinglepp_1_1ClassifyIntegratedBuffers.html">ClassifyIntegratedBuffers</a>&lt; RefLabel_, Float_ &gt; &amp;buffers, const <a class="el" href="structsinglepp_1_1ClassifyIntegratedOptions.html">ClassifyIntegratedOptions</a>&lt; Float_ &gt; &amp;options)</td></tr>
 <tr class="memdesc:a60f705dc3fdc122139e2102713e7ec41"><td class="mdescLeft">&#160;</td><td class="mdescRight">Integrate classifications from multiple references.  <br /></td></tr>
@@ -190,18 +181,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a4365fc51a1b9f6f790f8255806f51534" id="r_a4365fc51a1b9f6f790f8255806f51534"><td class="memTemplParams" colspan="2">template&lt;typename Value_ , typename Index_ , typename Label_ &gt; </td></tr>
 <tr class="memitem:a4365fc51a1b9f6f790f8255806f51534"><td class="memTemplItemLeft" align="right" valign="top"><a class="el" href="structsinglepp_1_1TrainIntegratedInput.html">TrainIntegratedInput</a>&lt; Value_, Index_, Label_ &gt;&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="#a4365fc51a1b9f6f790f8255806f51534">prepare_integrated_input</a> (std::shared_ptr&lt; const <a class="elRef" href="https://tatami-inc.github.io/tatami/classtatami_1_1Matrix.html">tatami::Matrix</a>&lt; Value_, Index_ &gt; &gt; ref, const Label_ *labels, <a class="el" href="#a231777a440acf10c4f38264e9c36a4e2">PerLabelMarkers</a>&lt; Index_ &gt; markers)</td></tr>
 <tr class="separator:a4365fc51a1b9f6f790f8255806f51534"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a7e157796b768f9cae8ba0ffadf7e22f2" id="r_a7e157796b768f9cae8ba0ffadf7e22f2"><td class="memTemplParams" colspan="2">template&lt;typename Index_ , typename Value_ , typename Label_ &gt; </td></tr>
-<tr class="memitem:a7e157796b768f9cae8ba0ffadf7e22f2"><td class="memTemplItemLeft" align="right" valign="top"><a class="el" href="structsinglepp_1_1TrainIntegratedInput.html">TrainIntegratedInput</a>&lt; Value_, Index_, Label_ &gt;&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="#a7e157796b768f9cae8ba0ffadf7e22f2">prepare_integrated_input</a> (Index_ test_nrow, <a class="el" href="#ae0c63a73c7c40ad5e6f47ef0f9abac5d">Intersection</a>&lt; Index_ &gt; intersection, std::shared_ptr&lt; const <a class="elRef" href="https://tatami-inc.github.io/tatami/classtatami_1_1Matrix.html">tatami::Matrix</a>&lt; Value_, Index_ &gt; &gt; ref, const Label_ *labels, <a class="el" href="#a231777a440acf10c4f38264e9c36a4e2">PerLabelMarkers</a>&lt; Index_ &gt; markers)</td></tr>
-<tr class="separator:a7e157796b768f9cae8ba0ffadf7e22f2"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a539f631cfe3894bf9fa41495bb8da918" id="r_a539f631cfe3894bf9fa41495bb8da918"><td class="memTemplParams" colspan="2">template&lt;typename Index_ , typename Id_ , typename Value_ , typename Label_ &gt; </td></tr>
-<tr class="memitem:a539f631cfe3894bf9fa41495bb8da918"><td class="memTemplItemLeft" align="right" valign="top"><a class="el" href="structsinglepp_1_1TrainIntegratedInput.html">TrainIntegratedInput</a>&lt; Value_, Index_, Label_ &gt;&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="#a539f631cfe3894bf9fa41495bb8da918">prepare_integrated_input</a> (Index_ test_nrow, const Id_ *test_id, std::shared_ptr&lt; const <a class="elRef" href="https://tatami-inc.github.io/tatami/classtatami_1_1Matrix.html">tatami::Matrix</a>&lt; Value_, Index_ &gt; &gt; ref, const Id_ *ref_id, const Label_ *labels, <a class="el" href="#a231777a440acf10c4f38264e9c36a4e2">PerLabelMarkers</a>&lt; Index_ &gt; markers)</td></tr>
-<tr class="separator:a539f631cfe3894bf9fa41495bb8da918"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af198ad22e020701691c9bb8326401a46" id="r_af198ad22e020701691c9bb8326401a46"><td class="memTemplParams" colspan="2">template&lt;typename Value_ , typename Index_ , typename Label_ &gt; </td></tr>
 <tr class="memitem:af198ad22e020701691c9bb8326401a46"><td class="memTemplItemLeft" align="right" valign="top"><a class="el" href="classsinglepp_1_1TrainedIntegrated.html">TrainedIntegrated</a>&lt; Index_ &gt;&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="#af198ad22e020701691c9bb8326401a46">train_integrated</a> (const std::vector&lt; <a class="el" href="structsinglepp_1_1TrainIntegratedInput.html">TrainIntegratedInput</a>&lt; Value_, Index_, Label_ &gt; &gt; &amp;inputs, const <a class="el" href="structsinglepp_1_1TrainIntegratedOptions.html">TrainIntegratedOptions</a> &amp;options)</td></tr>
 <tr class="separator:af198ad22e020701691c9bb8326401a46"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a22b70c4d5949e28af164723543361214" id="r_a22b70c4d5949e28af164723543361214"><td class="memTemplParams" colspan="2">template&lt;typename Index_ , typename Id_ &gt; </td></tr>
-<tr class="memitem:a22b70c4d5949e28af164723543361214"><td class="memTemplItemLeft" align="right" valign="top"><a class="el" href="#ae0c63a73c7c40ad5e6f47ef0f9abac5d">Intersection</a>&lt; Index_ &gt;&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="#a22b70c4d5949e28af164723543361214">intersect_genes</a> (Index_ test_nrow, const Id_ *test_id, Index_ ref_nrow, const Id_ *ref_id)</td></tr>
-<tr class="separator:a22b70c4d5949e28af164723543361214"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Cell type classification using the SingleR algorithm in C++. </p>
@@ -278,31 +260,6 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 <p>Default type of the <code>Value_</code> template argument. This is the type of input data in the <code><a class="elRef" href="https://tatami-inc.github.io/tatami/classtatami_1_1Matrix.html">tatami::Matrix</a></code>. </p>
-
-</div>
-</div>
-<a id="ae0c63a73c7c40ad5e6f47ef0f9abac5d" name="ae0c63a73c7c40ad5e6f47ef0f9abac5d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae0c63a73c7c40ad5e6f47ef0f9abac5d">&#9670;&#160;</a></span>Intersection</h2>
-
-<div class="memitem">
-<div class="memproto">
-<div class="memtemplate">
-template&lt;typename Index_  = DefaultIndex&gt; </div>
-      <table class="memname">
-        <tr>
-          <td class="memname">using <a class="el" href="#ae0c63a73c7c40ad5e6f47ef0f9abac5d">singlepp::Intersection</a> = std::vector&lt;std::pair&lt;Index_, Index_&gt; &gt;</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<p>Intersection of genes between two datasets. Each pair represents a gene that is present in both datasets. The two elements of the pair represent the row indices of that gene in the respective matrices.</p>
-<p>Typically, the first element of the pair contains the row index of a gene in the test dataset, while the second element of the pair contains the row index of the same gene in the reference dataset. This convention is used by <code><a class="el" href="#a22b70c4d5949e28af164723543361214">intersect_genes()</a></code> and the relevant overloads of <code><a class="el" href="#a1c482c08a1cfd9a4eb0ff5b08314ed7e">train_single()</a></code> and <code><a class="el" href="#a4365fc51a1b9f6f790f8255806f51534">prepare_integrated_input()</a></code>.</p>
-<p>A row index for a matrix should occur no more than once in the <code>Intersection</code> object. That is, all the first elements should be unique and all of the second elements should be unique. Pairs may be arbitrarily ordered within the object.</p>
-<dl class="tparams"><dt>Template Parameters</dt><dd>
-  <table class="tparams">
-    <tr><td class="paramname">Index_</td><td>Integer type of the gene (row) indices. </td></tr>
-  </table>
-  </dd>
-</dl>
 
 </div>
 </div>
@@ -390,8 +347,7 @@ template&lt;typename Value_ , typename Index_ , typename Label_ , typename RefLa
 
 <p>Integrate classifications from multiple references. </p>
 <p>When multiple reference datasets are available, we would like to obtain a single prediction for each cell from all of those references. This is somewhat tricky as different references tend to have inconsistent labels, e.g., different vocabularies and cell subtype resolutions, making it difficult to define sensible groups in a combined "super-reference". Strong batch effects are also likely to exist between different references, complicating the choice of marker genes when comparing between labels of different references.</p>
-<p>To avoid these issues, we first perform classification within each individual reference using, e.g., <code><a class="el" href="#ae8772734badf4a09d6c285b9b98295ec" title="Implements the SingleR algorithm for automated annotation of single-cell RNA-seq data.">classify_single()</a></code>. For each test cell, we collect all the marker genes for that cell's predicted label in each reference. We pool all of these collected markers to obtain a common set of interesting genes. Using this common set of genes, we compute the usual correlation-based score between the test cell's expression profile and its predicted label from each reference, along with some fine-tuning iterations to improve resolution between similar labels. The label with the highest score is considered the best representative across all references.</p>
-<p>This method is similar to the algorithm described in <code><a class="el" href="#ae8772734badf4a09d6c285b9b98295ec" title="Implements the SingleR algorithm for automated annotation of single-cell RNA-seq data.">classify_single()</a></code>, except that we are choosing between the best labels from all references rather than between all labels from one reference. The creation of a common gene set ensures that the correlations can be reasonably compared across references. (Note that differences in the gene sets across references are tolerated by simply ignoring missing genes when computing the correlations. This reduces the comparability of the scores as the actual genes used for each reference will vary; nonetheless, it is preferred to taking the intersection, which is liable to leave us with very few genes.)</p>
+<p>To avoid these issues, we first perform classification within each individual reference using, e.g., <code><a class="el" href="#ae8772734badf4a09d6c285b9b98295ec" title="Implements the SingleR algorithm for automated annotation of single-cell RNA-seq data.">classify_single()</a></code>. For each test cell, we obtain the marker genes for that cell's predicted label in each reference. We pool all of the collected markers across references to obtain a common set of interesting genes. Using this common set of genes, we compute the usual correlation-based score between the test cell's expression profile and its predicted label from each reference, along with some fine-tuning iterations to improve resolution between similar labels. The label with the highest score is considered the best representative across all references. This method is similar to the algorithm described in <code><a class="el" href="#ae8772734badf4a09d6c285b9b98295ec" title="Implements the SingleR algorithm for automated annotation of single-cell RNA-seq data.">classify_single()</a></code>, except that we are choosing between the best labels from all references rather than between all labels from one reference.</p>
 <p>Our approach avoids any direct comparison between the expression profiles of different references, allowing us to side-step the question of how to deal with the batch effects. Similarly, we defer responsibility on solving the issue of label heterogeneity, by just passing along the existing labels and leaving it to the user's interpretation.</p>
 <dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
@@ -565,182 +521,8 @@ template&lt;typename Label_  = DefaultLabel, typename Value_ , typename Index_ ,
 
 </div>
 </div>
-<a id="a22b70c4d5949e28af164723543361214" name="a22b70c4d5949e28af164723543361214"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a22b70c4d5949e28af164723543361214">&#9670;&#160;</a></span>intersect_genes()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<div class="memtemplate">
-template&lt;typename Index_ , typename Id_ &gt; </div>
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="#ae0c63a73c7c40ad5e6f47ef0f9abac5d">Intersection</a>&lt; Index_ &gt; singlepp::intersect_genes </td>
-          <td>(</td>
-          <td class="paramtype">Index_</td>          <td class="paramname"><span class="paramname"><em>test_nrow</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const Id_ *</td>          <td class="paramname"><span class="paramname"><em>test_id</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">Index_</td>          <td class="paramname"><span class="paramname"><em>ref_nrow</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const Id_ *</td>          <td class="paramname"><span class="paramname"><em>ref_id</em></span>&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<p>Compute the intersection of genes in the test and reference datasets.</p>
-<dl class="tparams"><dt>Template Parameters</dt><dd>
-  <table class="tparams">
-    <tr><td class="paramname">Index_</td><td>Integer type of the row indices of genes in each dataset. Also used as the type of the number of genes. </td></tr>
-    <tr><td class="paramname">Id_</td><td>Type of the gene identifier, typically an integer or string.</td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir"></td><td class="paramname">test_nrow</td><td>Number of genes (i.e., rows) in the test dataset. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">test_id</td><td>Pointer to an array of length <code>test_nrow</code>, containing the gene identifiers for each row in the test dataset. </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">ref_nrow</td><td>Number of genes (i.e., rows) in the reference dataset. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">ref_id</td><td>Pointer to an array of length <code>ref_nrow</code>, containing the gene identifiers for each row in the reference dataset.</td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>Intersection of genes between the two datasets. The first entry of each pair contains the row index in the test dataset while the second entry contains the row index in the reference. If duplicated identifiers are present in either of <code>test_id</code> or <code>ref_id</code>, only the first occurrence is considered in the intersection. </dd></dl>
-
-</div>
-</div>
-<a id="a539f631cfe3894bf9fa41495bb8da918" name="a539f631cfe3894bf9fa41495bb8da918"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a539f631cfe3894bf9fa41495bb8da918">&#9670;&#160;</a></span>prepare_integrated_input() <span class="overload">[1/3]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-<div class="memtemplate">
-template&lt;typename Index_ , typename Id_ , typename Value_ , typename Label_ &gt; </div>
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="structsinglepp_1_1TrainIntegratedInput.html">TrainIntegratedInput</a>&lt; Value_, Index_, Label_ &gt; singlepp::prepare_integrated_input </td>
-          <td>(</td>
-          <td class="paramtype">Index_</td>          <td class="paramname"><span class="paramname"><em>test_nrow</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const Id_ *</td>          <td class="paramname"><span class="paramname"><em>test_id</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">std::shared_ptr&lt; const <a class="elRef" href="https://tatami-inc.github.io/tatami/classtatami_1_1Matrix.html">tatami::Matrix</a>&lt; Value_, Index_ &gt; &gt;</td>          <td class="paramname"><span class="paramname"><em>ref</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const Id_ *</td>          <td class="paramname"><span class="paramname"><em>ref_id</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const Label_ *</td>          <td class="paramname"><span class="paramname"><em>labels</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"><a class="el" href="#a231777a440acf10c4f38264e9c36a4e2">PerLabelMarkers</a>&lt; Index_ &gt;</td>          <td class="paramname"><span class="paramname"><em>markers</em></span>&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<p>Prepare a reference dataset for <code><a class="el" href="#af198ad22e020701691c9bb8326401a46">train_integrated()</a></code>. This overload automatically identifies the intersection of genes between the test and reference datasets. All inputs are expected to remain valid until <code><a class="el" href="#af198ad22e020701691c9bb8326401a46">train_integrated()</a></code> is called.</p>
-<dl class="tparams"><dt>Template Parameters</dt><dd>
-  <table class="tparams">
-    <tr><td class="paramname">Index_</td><td>Integer type of the row/column indices of the matrix. </td></tr>
-    <tr><td class="paramname">Id_</td><td>Type of the gene identifier. </td></tr>
-    <tr><td class="paramname">Value_</td><td>Numeric type of the matrix values. </td></tr>
-    <tr><td class="paramname">Label_</td><td>Integer type of the labels.</td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir"></td><td class="paramname">test_nrow</td><td>Number of rows (i.e., genes) in the test dataset. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">test_id</td><td>Pointer to an array of length equal to <code>test_nrow</code>. This should contain a unique identifier for each row of <code>mat</code>, typically a gene name or index. If any duplicate IDs are present, only the first occurrence is used. </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">ref</td><td>Pointer to a matrix for the reference expression values, where rows are genes and columns are reference profiles. The matrix should have at least one column. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">ref_id</td><td>Pointer to an array equal to the number of rows of <code>ref</code>. This should contain a unique identifier for each row in <code>ref</code>, comparable to those in <code>test_id</code>. If any duplicate IDs are present, only the first occurrence is used. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">labels</td><td>Poitner to an array of length equal to the number of columns of <code>ref</code>, containing the label for each sample. Labels should be integers in <code>[0, markers.size())</code>. Each label in this range should occur at least once in <code>labels</code>, i.e., each label should be represented by at least one reference profile. </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">markers</td><td>Vector of label-specific markers, of length equal to the number of unique labels. Each marker gene should be defined as a row index in <code>ref</code>. See <code><a class="el" href="#a231777a440acf10c4f38264e9c36a4e2">singlepp::PerLabelMarkers</a></code> for more details.</td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>An opaque input object for <code><a class="el" href="#af198ad22e020701691c9bb8326401a46">train_integrated()</a></code>. </dd></dl>
-
-</div>
-</div>
-<a id="a7e157796b768f9cae8ba0ffadf7e22f2" name="a7e157796b768f9cae8ba0ffadf7e22f2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7e157796b768f9cae8ba0ffadf7e22f2">&#9670;&#160;</a></span>prepare_integrated_input() <span class="overload">[2/3]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-<div class="memtemplate">
-template&lt;typename Index_ , typename Value_ , typename Label_ &gt; </div>
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="structsinglepp_1_1TrainIntegratedInput.html">TrainIntegratedInput</a>&lt; Value_, Index_, Label_ &gt; singlepp::prepare_integrated_input </td>
-          <td>(</td>
-          <td class="paramtype">Index_</td>          <td class="paramname"><span class="paramname"><em>test_nrow</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"><a class="el" href="#ae0c63a73c7c40ad5e6f47ef0f9abac5d">Intersection</a>&lt; Index_ &gt;</td>          <td class="paramname"><span class="paramname"><em>intersection</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">std::shared_ptr&lt; const <a class="elRef" href="https://tatami-inc.github.io/tatami/classtatami_1_1Matrix.html">tatami::Matrix</a>&lt; Value_, Index_ &gt; &gt;</td>          <td class="paramname"><span class="paramname"><em>ref</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const Label_ *</td>          <td class="paramname"><span class="paramname"><em>labels</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"><a class="el" href="#a231777a440acf10c4f38264e9c36a4e2">PerLabelMarkers</a>&lt; Index_ &gt;</td>          <td class="paramname"><span class="paramname"><em>markers</em></span>&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<p>Prepare a reference dataset for <code><a class="el" href="#af198ad22e020701691c9bb8326401a46">train_integrated()</a></code>. This overload requires an existing intersection between the test and reference datasets. All inputs are expected to remain valid until <code><a class="el" href="#af198ad22e020701691c9bb8326401a46">train_integrated()</a></code> is called.</p>
-<dl class="tparams"><dt>Template Parameters</dt><dd>
-  <table class="tparams">
-    <tr><td class="paramname">Index_</td><td>Integer type of the row/column indices of the matrix. </td></tr>
-    <tr><td class="paramname">Value_</td><td>Numeric type of the matrix values. </td></tr>
-    <tr><td class="paramname">Label_</td><td>Integer type of the labels.</td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir"></td><td class="paramname">test_nrow</td><td>Number of features in the test dataset. </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">intersection</td><td>Vector defining the intersection of genes between the test and reference datasets. Each pair corresponds to a gene where the first and second elements represent the row indices of that gene in the test and reference matrices, respectively. The first element of each pair should be non-negative and less than <code>test_nrow</code>, while the second element should be non-negative and less than <code>ref-&gt;nrow()</code>. See <code><a class="el" href="#a22b70c4d5949e28af164723543361214">intersect_genes()</a></code> for more details. </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">ref</td><td>Matrix containing the reference expression values, where rows are genes and columns are reference profiles. The number and identity of genes should be consistent with <code>intersection</code>. The matrix should have at least one column. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">labels</td><td>Pointer to an array of length equal to the number of columns of <code>ref</code>, containing the label for each reference profile. Labels should be integers in <code>[0, markers.size())</code>. Each label in this range should occur at least once in <code>labels</code>, i.e., each label should be represented by at least one reference profile. </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">markers</td><td>Vector of label-specific markers, of length equal to the number of unique labels. Each marker gene should be defined as a row index in <code>ref</code>. See <code><a class="el" href="#a231777a440acf10c4f38264e9c36a4e2">singlepp::PerLabelMarkers</a></code> for more details.</td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>An opaque input object for <code><a class="el" href="#af198ad22e020701691c9bb8326401a46">train_integrated()</a></code>. </dd></dl>
-
-</div>
-</div>
 <a id="a4365fc51a1b9f6f790f8255806f51534" name="a4365fc51a1b9f6f790f8255806f51534"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4365fc51a1b9f6f790f8255806f51534">&#9670;&#160;</a></span>prepare_integrated_input() <span class="overload">[3/3]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a4365fc51a1b9f6f790f8255806f51534">&#9670;&#160;</a></span>prepare_integrated_input()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -825,7 +607,7 @@ template&lt;typename Value_ , typename Index_ , typename Label_ &gt; </div>
 </div>
 </div>
 <a id="a1c482c08a1cfd9a4eb0ff5b08314ed7e" name="a1c482c08a1cfd9a4eb0ff5b08314ed7e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1c482c08a1cfd9a4eb0ff5b08314ed7e">&#9670;&#160;</a></span>train_single() <span class="overload">[1/3]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a1c482c08a1cfd9a4eb0ff5b08314ed7e">&#9670;&#160;</a></span>train_single()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -854,8 +636,7 @@ template&lt;typename Float_  = double, typename Value_ , typename Index_ , typen
         </tr>
       </table>
 </div><div class="memdoc">
-<p>Prepare a single labelled reference dataset for use in <code><a class="el" href="#ae8772734badf4a09d6c285b9b98295ec" title="Implements the SingleR algorithm for automated annotation of single-cell RNA-seq data.">classify_single()</a></code>. This involves pre-ranking the markers based on their expression in each reference profile, so that the Spearman correlations can be computed without repeated sorting. We also construct neighbor search indices for rapid calculation of the classification score.</p>
-<p>The classifier returned by this function should only be used in <code><a class="el" href="#ae8772734badf4a09d6c285b9b98295ec" title="Implements the SingleR algorithm for automated annotation of single-cell RNA-seq data.">classify_single()</a></code> with a test dataset that has the same genes as the reference dataset. If the test dataset has different genes, use the <code><a class="el" href="#a1c482c08a1cfd9a4eb0ff5b08314ed7e">train_single()</a></code> overloads that accept the intersection of genes between the test and reference dataset.</p>
+<p>Prepare a single labelled reference dataset for use in <code><a class="el" href="#ae8772734badf4a09d6c285b9b98295ec" title="Implements the SingleR algorithm for automated annotation of single-cell RNA-seq data.">classify_single()</a></code>. This involves pre-ranking the markers based on their expression in each reference profile, so that the Spearman correlations can be computed without repeated sorting. The classifier returned by this function should only be used in <code><a class="el" href="#ae8772734badf4a09d6c285b9b98295ec" title="Implements the SingleR algorithm for automated annotation of single-cell RNA-seq data.">classify_single()</a></code> with a test dataset that has the same genes as the reference dataset.</p>
 <dl class="tparams"><dt>Template Parameters</dt><dd>
   <table class="tparams">
     <tr><td class="paramname">Value_</td><td>Numeric type of the matrix values. </td></tr>
@@ -868,164 +649,13 @@ template&lt;typename Float_  = double, typename Value_ , typename Index_ , typen
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir"></td><td class="paramname">ref</td><td>Matrix for the reference expression profiles. Rows are genes while columns are profiles. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">labels</td><td>An array of length equal to the number of columns of <code>ref</code>, containing the label for each reference profile. Labels should be integers in <code>[0, markers.size())</code>. Each label in this range should occur at least once in <code>labels</code>, i.e., each label should be represented by at least one reference profile. </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">markers</td><td>A vector of vectors of ranked marker genes for each pairwise comparison between labels. The sizes of the inner and outer vectors should be equal to the number of unique labels. Each marker gene should be defined as a row index in <code>ref</code>. See <code><a class="el" href="#a0e41c4e40bb27ab5ec9325947fc72575">singlepp::PairwiseMarkers</a></code> for more details. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">labels</td><td>An array of length equal to the number of columns of <code>ref</code>, containing the label for each reference profile. Labels should be integers in \([0, L)\) where \(L\) is the number of unique labels. Each label in this range should occur at least once in <code>labels</code>, i.e., each label should be represented by at least one reference profile. </td></tr>
+    <tr><td class="paramdir"></td><td class="paramname">markers</td><td>A vector of vectors of ranked marker genes for each pairwise comparison between labels. Both <code>markers.size()</code> and <code>markers[i].size()</code> should be equal to the number of unique labels \(L\). Each marker gene should be defined as a row index in <code>ref</code>. See <code><a class="el" href="#a0e41c4e40bb27ab5ec9325947fc72575">singlepp::PairwiseMarkers</a></code> for more details. </td></tr>
     <tr><td class="paramdir"></td><td class="paramname">options</td><td>Further options.</td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>A pre-built classifier that can be used in <code><a class="el" href="#ae8772734badf4a09d6c285b9b98295ec" title="Implements the SingleR algorithm for automated annotation of single-cell RNA-seq data.">classify_single()</a></code> with a test dataset. </dd></dl>
-
-</div>
-</div>
-<a id="aa2fa68af74db6ddf82a164d830fd73c2" name="aa2fa68af74db6ddf82a164d830fd73c2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa2fa68af74db6ddf82a164d830fd73c2">&#9670;&#160;</a></span>train_single() <span class="overload">[2/3]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-<div class="memtemplate">
-template&lt;typename Float_  = double, typename Index_ , typename Id_ , typename Value_ , typename Label_ &gt; </div>
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="classsinglepp_1_1TrainedSingle.html">TrainedSingle</a>&lt; Index_, Float_ &gt; singlepp::train_single </td>
-          <td>(</td>
-          <td class="paramtype">Index_</td>          <td class="paramname"><span class="paramname"><em>test_nrow</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const Id_ *</td>          <td class="paramname"><span class="paramname"><em>test_id</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const <a class="elRef" href="https://tatami-inc.github.io/tatami/classtatami_1_1Matrix.html">tatami::Matrix</a>&lt; Value_, Index_ &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>ref</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const Id_ *</td>          <td class="paramname"><span class="paramname"><em>ref_id</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const Label_ *</td>          <td class="paramname"><span class="paramname"><em>labels</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"><a class="el" href="#a0e41c4e40bb27ab5ec9325947fc72575">PairwiseMarkers</a>&lt; Index_ &gt;</td>          <td class="paramname"><span class="paramname"><em>markers</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">std::vector&lt; Index_ &gt; *</td>          <td class="paramname"><span class="paramname"><em>ref_subset</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const <a class="el" href="structsinglepp_1_1TrainSingleOptions.html">TrainSingleOptions</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>options</em></span>&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<p>Overload of <code><a class="el" href="#a1c482c08a1cfd9a4eb0ff5b08314ed7e">train_single()</a></code> that uses the intersection of genes between the reference dataset and a (future) test dataset. This is useful when the genes are not in the same order and number across the test and reference datasets.</p>
-<p>The classifier returned by this function should only be used in <code><a class="el" href="#ae8772734badf4a09d6c285b9b98295ec" title="Implements the SingleR algorithm for automated annotation of single-cell RNA-seq data.">classify_single()</a></code> with a test dataset that has <code>test_nrow</code> rows with the same order and identity of genes as in <code>test_id</code>.</p>
-<dl class="tparams"><dt>Template Parameters</dt><dd>
-  <table class="tparams">
-    <tr><td class="paramname">Float_</td><td>Floating-point type of the correlations and scores. </td></tr>
-    <tr><td class="paramname">Index_</td><td>Integer type of the row/column indices of the matrix. </td></tr>
-    <tr><td class="paramname">Id_</td><td>Type of the gene identifier for each row, typically integer or string. </td></tr>
-    <tr><td class="paramname">Value_</td><td>Numeric type of the matrix values. </td></tr>
-    <tr><td class="paramname">Label_</td><td>Integer type of the reference labels.</td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir"></td><td class="paramname">test_nrow</td><td>Number of rows (genes) in the test dataset. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">test_id</td><td>Pointer to an array of length equal to <code>test_nrow</code>, containing a gene identifier for each row of the test dataset. If any duplicate IDs are present, only the first occurrence is used. </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">ref</td><td>An expression matrix for the reference expression profiles, where rows are genes and columns are cells. This should have non-zero columns. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">ref_id</td><td>Pointer to an array of length equal to the number of rows of <code>ref</code>, containing a gene identifier for each row of the reference dataset. Identifiers should be comparable to those in <code>test_id</code>. If any duplicate IDs are present, only the first occurrence is used. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">labels</td><td>An array of length equal to the number of columns of <code>ref</code>, containing the label for each reference profile. Labels should be integers in <code>[0, markers.size())</code>. Each label in this range should occur at least once in <code>labels</code>, i.e., each label should be represented by at least one reference profile. </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">markers</td><td>A vector of vectors of ranked marker genes for each pairwise comparison between labels. The sizes of the inner and outer vectors should be equal to the number of unique labels. Each marker gene should be defined as a row index in <code>ref</code>. See <code><a class="el" href="#a0e41c4e40bb27ab5ec9325947fc72575">singlepp::PairwiseMarkers</a></code> for more details. </td></tr>
-    <tr><td class="paramdir">[out]</td><td class="paramname">ref_subset</td><td>Pointer to a vector in which to store the subset of rows of <code>ref</code> that contains the markers to be used for classification. On output, the vector is filled with unique (but not necessarily sorted) row indices of length equal to <code><a class="el" href="classsinglepp_1_1TrainedSingle.html#a1669f0a8d2e082a9f62d05689650f23a">TrainedSingle::subset()</a></code>, where each value contains the reference row that matches the test row indexed by the corresponding entry of <code><a class="el" href="classsinglepp_1_1TrainedSingle.html#a1669f0a8d2e082a9f62d05689650f23a">TrainedSingle::subset()</a></code>. If <code>NULL</code>, the rows of the reference matrix are not returned. </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">options</td><td>Further options.</td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>A pre-built classifier that can be used in <code><a class="el" href="#ae8772734badf4a09d6c285b9b98295ec" title="Implements the SingleR algorithm for automated annotation of single-cell RNA-seq data.">classify_single()</a></code>. </dd></dl>
-
-</div>
-</div>
-<a id="abdbc69eeb6b200b23176e77e2a70cd3b" name="abdbc69eeb6b200b23176e77e2a70cd3b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abdbc69eeb6b200b23176e77e2a70cd3b">&#9670;&#160;</a></span>train_single() <span class="overload">[3/3]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-<div class="memtemplate">
-template&lt;typename Float_  = double, typename Index_ , typename Value_ , typename Label_ &gt; </div>
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="classsinglepp_1_1TrainedSingle.html">TrainedSingle</a>&lt; Index_, Float_ &gt; singlepp::train_single </td>
-          <td>(</td>
-          <td class="paramtype">Index_</td>          <td class="paramname"><span class="paramname"><em>test_nrow</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const <a class="el" href="#ae0c63a73c7c40ad5e6f47ef0f9abac5d">Intersection</a>&lt; Index_ &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>intersection</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const <a class="elRef" href="https://tatami-inc.github.io/tatami/classtatami_1_1Matrix.html">tatami::Matrix</a>&lt; Value_, Index_ &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>ref</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const Label_ *</td>          <td class="paramname"><span class="paramname"><em>labels</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype"><a class="el" href="#a0e41c4e40bb27ab5ec9325947fc72575">PairwiseMarkers</a>&lt; Index_ &gt;</td>          <td class="paramname"><span class="paramname"><em>markers</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">std::vector&lt; Index_ &gt; *</td>          <td class="paramname"><span class="paramname"><em>ref_subset</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">const <a class="el" href="structsinglepp_1_1TrainSingleOptions.html">TrainSingleOptions</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>options</em></span>&#160;)</td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-<p>Overload of <code><a class="el" href="#a1c482c08a1cfd9a4eb0ff5b08314ed7e">train_single()</a></code> that uses a pre-computed intersection of genes between the reference dataset and an as-yet-unspecified test dataset. Most users will prefer to use the other <code><a class="el" href="#a1c482c08a1cfd9a4eb0ff5b08314ed7e">train_single()</a></code> overload that accepts <code>test_id</code> and <code>ref_id</code> and computes the intersection automatically.</p>
-<p>The classifier returned by this function should only be used in <code><a class="el" href="#ae8772734badf4a09d6c285b9b98295ec" title="Implements the SingleR algorithm for automated annotation of single-cell RNA-seq data.">classify_single()</a></code> with a test dataset that is compatible with the mappings in <code>intersection</code>. That is, the gene in the <code>intersection[i].first</code>-th row of the test dataset should correspond to the <code>intersection[i].second</code>-th row of the reference dataset.</p>
-<dl class="tparams"><dt>Template Parameters</dt><dd>
-  <table class="tparams">
-    <tr><td class="paramname">Float_</td><td>Floating-point type of the correlations and scores. </td></tr>
-    <tr><td class="paramname">Index_</td><td>Integer type of the row/column indices of the matrix. </td></tr>
-    <tr><td class="paramname">Value_</td><td>Numeric type of the matrix values. </td></tr>
-    <tr><td class="paramname">Label_</td><td>Integer type of the reference labels.</td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir"></td><td class="paramname">test_nrow</td><td>Number of features in the test dataset. </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">intersection</td><td>Vector defining the intersection of genes between the test and reference datasets. Each pair corresponds to a gene where the first and second elements represent the row indices of that gene in the test and reference matrices, respectively. The first element of each pair should be non-negative and less than <code>test_nrow</code>, while the second element should be non-negative and less than <code>ref-&gt;nrow()</code>. See <code><a class="el" href="#a22b70c4d5949e28af164723543361214">intersect_genes()</a></code> for more details. </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">ref</td><td>An expression matrix for the reference expression profiles, where rows are genes and columns are cells. This should have non-zero columns. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">labels</td><td>An array of length equal to the number of columns of <code>ref</code>, containing the label for each reference profile. Labels should be integers in <code>[0, markers.size())</code>. Each label in this range should occur at least once in <code>labels</code>, i.e., each label should be represented by at least one reference profile. </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">markers</td><td>A vector of vectors of ranked marker genes for each pairwise comparison between labels. The sizes of the inner and outer vectors should be equal to the number of unique labels. Each marker gene should be defined as a row index in <code>ref</code>. See <code><a class="el" href="#a0e41c4e40bb27ab5ec9325947fc72575">singlepp::PairwiseMarkers</a></code> for more details. </td></tr>
-    <tr><td class="paramdir">[out]</td><td class="paramname">ref_subset</td><td>Pointer to a vector in which to store the subset of rows of <code>ref</code> that contains the markers to be used for classification. On output, the vector is filled with unique (but not necessarily sorted) row indices of length equal to <code><a class="el" href="classsinglepp_1_1TrainedSingle.html#a1669f0a8d2e082a9f62d05689650f23a">TrainedSingle::subset()</a></code>, where each value contains the reference row that matches the test row indexed by the corresponding entry of <code><a class="el" href="classsinglepp_1_1TrainedSingle.html#a1669f0a8d2e082a9f62d05689650f23a">TrainedSingle::subset()</a></code>. If <code>NULL</code>, the rows of the reference matrix are not returned. </td></tr>
-    <tr><td class="paramdir"></td><td class="paramname">options</td><td>Further options.</td></tr>
-  </table>
-  </dd>
-</dl>
-<dl class="section return"><dt>Returns</dt><dd>A pre-built classifier that can be used in <code><a class="el" href="#ae8772734badf4a09d6c285b9b98295ec" title="Implements the SingleR algorithm for automated annotation of single-cell RNA-seq data.">classify_single()</a></code>. </dd></dl>
 
 </div>
 </div>

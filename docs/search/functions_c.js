@@ -1,6 +1,8 @@
 var searchData=
 [
-  ['resize_5fcontainer_5fto_5findex_5fsize_0',['resize_container_to_Index_size',['https://tatami-inc.github.io/tatami/namespacetatami.html#a61b43d2b751c7fcca6815f3be929d4d3',1,'tatami']]],
-  ['retrieve_5fcompressed_5fsparse_5fcontents_1',['retrieve_compressed_sparse_contents',['https://tatami-inc.github.io/tatami/namespacetatami.html#a7e0ab534fd3195a57abcb47272d41ded',1,'tatami']]],
-  ['retrieve_5ffragmented_5fsparse_5fcontents_2',['retrieve_fragmented_sparse_contents',['https://tatami-inc.github.io/tatami/namespacetatami.html#a4b4feed54780ff0d6ec18a38a5752f22',1,'tatami']]]
+  ['test_5fnrow_0',['test_nrow',['../classsinglepp_1_1TrainedSingle.html#a1948f96fca5b3aaf7215d0272ba9d2a6',1,'singlepp::TrainedSingle::test_nrow()'],['../classsinglepp_1_1TrainedIntegrated.html#a02d3ec196329e9b41907905f14f2b302',1,'singlepp::TrainedIntegrated::test_nrow()']]],
+  ['total_1',['total',['https://tatami-inc.github.io/tatami/classtatami_1_1ConsecutiveOracle.html#a4f04e2fcb3ab81331cf0dc8f3ca5389d',1,'tatami::ConsecutiveOracle::total()'],['https://tatami-inc.github.io/tatami/classtatami_1_1FixedVectorOracle.html#a4b4289288a982d49435e1e413d0c6ecb',1,'tatami::FixedVectorOracle::total()'],['https://tatami-inc.github.io/tatami/classtatami_1_1FixedViewOracle.html#a921fdde7b01e104fa3121cb7feb222c9',1,'tatami::FixedViewOracle::total()'],['https://tatami-inc.github.io/tatami/classtatami_1_1Oracle.html#a3f651cfb834be796989f052ed2822a51',1,'tatami::Oracle::total()']]],
+  ['train_5fintegrated_2',['train_integrated',['../namespacesinglepp.html#af198ad22e020701691c9bb8326401a46',1,'singlepp']]],
+  ['train_5fsingle_3',['train_single',['../namespacesinglepp.html#a1c482c08a1cfd9a4eb0ff5b08314ed7e',1,'singlepp']]],
+  ['transpose_4',['transpose',['https://tatami-inc.github.io/tatami/namespacetatami.html#a559b03571aa5f2e9a3cef60723d9ff96',1,'tatami::transpose(const Input_ *const input, const std::size_t nrow, const std::size_t ncol, const std::size_t input_stride, Output_ *const output, const std::size_t output_stride)'],['https://tatami-inc.github.io/tatami/namespacetatami.html#af7c8278aeb3a9f87ec780c8678489924',1,'tatami::transpose(const Input_ *const input, const std::size_t nrow, const std::size_t ncol, Output_ *const output)']]]
 ];

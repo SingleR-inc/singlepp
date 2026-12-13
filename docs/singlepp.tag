@@ -25,12 +25,6 @@
     <namespace>singlepp</namespace>
   </compound>
   <compound kind="file">
-    <name>Intersection.hpp</name>
-    <path>singlepp/</path>
-    <filename>Intersection_8hpp.html</filename>
-    <namespace>singlepp</namespace>
-  </compound>
-  <compound kind="file">
     <name>Markers.hpp</name>
     <path>singlepp/</path>
     <filename>Markers_8hpp.html</filename>
@@ -372,13 +366,6 @@
       <arglist></arglist>
     </member>
     <member kind="typedef">
-      <type>std::vector&lt; std::pair&lt; Index_, Index_ &gt; &gt;</type>
-      <name>Intersection</name>
-      <anchorfile>namespacesinglepp.html</anchorfile>
-      <anchor>ae0c63a73c7c40ad5e6f47ef0f9abac5d</anchor>
-      <arglist></arglist>
-    </member>
-    <member kind="typedef">
       <type>int</type>
       <name>DefaultIndex</name>
       <anchorfile>namespacesinglepp.html</anchorfile>
@@ -435,20 +422,6 @@
       <arglist>(const tatami::Matrix&lt; Value_, Index_ &gt; &amp;ref, const Label_ *labels, PairwiseMarkers&lt; Index_ &gt; markers, const TrainSingleOptions &amp;options)</arglist>
     </member>
     <member kind="function">
-      <type>TrainedSingle&lt; Index_, Float_ &gt;</type>
-      <name>train_single</name>
-      <anchorfile>namespacesinglepp.html</anchorfile>
-      <anchor>abdbc69eeb6b200b23176e77e2a70cd3b</anchor>
-      <arglist>(Index_ test_nrow, const Intersection&lt; Index_ &gt; &amp;intersection, const tatami::Matrix&lt; Value_, Index_ &gt; &amp;ref, const Label_ *labels, PairwiseMarkers&lt; Index_ &gt; markers, std::vector&lt; Index_ &gt; *ref_subset, const TrainSingleOptions &amp;options)</arglist>
-    </member>
-    <member kind="function">
-      <type>TrainedSingle&lt; Index_, Float_ &gt;</type>
-      <name>train_single</name>
-      <anchorfile>namespacesinglepp.html</anchorfile>
-      <anchor>aa2fa68af74db6ddf82a164d830fd73c2</anchor>
-      <arglist>(Index_ test_nrow, const Id_ *test_id, const tatami::Matrix&lt; Value_, Index_ &gt; &amp;ref, const Id_ *ref_id, const Label_ *labels, PairwiseMarkers&lt; Index_ &gt; markers, std::vector&lt; Index_ &gt; *ref_subset, const TrainSingleOptions &amp;options)</arglist>
-    </member>
-    <member kind="function">
       <type>void</type>
       <name>classify_integrated</name>
       <anchorfile>namespacesinglepp.html</anchorfile>
@@ -470,32 +443,11 @@
       <arglist>(std::shared_ptr&lt; const tatami::Matrix&lt; Value_, Index_ &gt; &gt; ref, const Label_ *labels, PerLabelMarkers&lt; Index_ &gt; markers)</arglist>
     </member>
     <member kind="function">
-      <type>TrainIntegratedInput&lt; Value_, Index_, Label_ &gt;</type>
-      <name>prepare_integrated_input</name>
-      <anchorfile>namespacesinglepp.html</anchorfile>
-      <anchor>a7e157796b768f9cae8ba0ffadf7e22f2</anchor>
-      <arglist>(Index_ test_nrow, Intersection&lt; Index_ &gt; intersection, std::shared_ptr&lt; const tatami::Matrix&lt; Value_, Index_ &gt; &gt; ref, const Label_ *labels, PerLabelMarkers&lt; Index_ &gt; markers)</arglist>
-    </member>
-    <member kind="function">
-      <type>TrainIntegratedInput&lt; Value_, Index_, Label_ &gt;</type>
-      <name>prepare_integrated_input</name>
-      <anchorfile>namespacesinglepp.html</anchorfile>
-      <anchor>a539f631cfe3894bf9fa41495bb8da918</anchor>
-      <arglist>(Index_ test_nrow, const Id_ *test_id, std::shared_ptr&lt; const tatami::Matrix&lt; Value_, Index_ &gt; &gt; ref, const Id_ *ref_id, const Label_ *labels, PerLabelMarkers&lt; Index_ &gt; markers)</arglist>
-    </member>
-    <member kind="function">
       <type>TrainedIntegrated&lt; Index_ &gt;</type>
       <name>train_integrated</name>
       <anchorfile>namespacesinglepp.html</anchorfile>
       <anchor>af198ad22e020701691c9bb8326401a46</anchor>
       <arglist>(const std::vector&lt; TrainIntegratedInput&lt; Value_, Index_, Label_ &gt; &gt; &amp;inputs, const TrainIntegratedOptions &amp;options)</arglist>
-    </member>
-    <member kind="function">
-      <type>Intersection&lt; Index_ &gt;</type>
-      <name>intersect_genes</name>
-      <anchorfile>namespacesinglepp.html</anchorfile>
-      <anchor>a22b70c4d5949e28af164723543361214</anchor>
-      <arglist>(Index_ test_nrow, const Id_ *test_id, Index_ ref_nrow, const Id_ *ref_id)</arglist>
     </member>
   </compound>
   <compound kind="page">

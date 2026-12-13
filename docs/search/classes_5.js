@@ -1,5 +1,11 @@
 var searchData=
 [
-  ['has_5fdata_0',['has_data',['https://tatami-inc.github.io/tatami/structtatami_1_1has__data.html',1,'tatami']]],
-  ['has_5fdata_3c_20type_5f_2c_20container_5f_2c_20decltype_28_28void_29_20std_3a_3adeclval_3c_20container_5f_20_3e_28_29_2edata_28_29_2c_200_29_3e_1',['has_data&lt; Type_, Container_, decltype((void) std::declval&lt; Container_ &gt;().data(), 0)&gt;',['https://tatami-inc.github.io/tatami/structtatami_1_1has__data_3_01Type___00_01Container___00_01decltype_07_07void_08_01std_1_1declva66f694cee1ca6e7d197226a9c6d58cf5.html',1,'tatami']]]
+  ['matrix_0',['Matrix',['https://tatami-inc.github.io/tatami/classtatami_1_1Matrix.html',1,'tatami']]],
+  ['matrix_3c_20outputvalue_5f_2c_20index_5f_20_3e_1',['Matrix&lt; OutputValue_, Index_ &gt;',['https://tatami-inc.github.io/tatami/classtatami_1_1Matrix.html',1,'tatami']]],
+  ['matrix_3c_20value_5f_2c_20index_5f_20_3e_2',['Matrix&lt; Value_, Index_ &gt;',['https://tatami-inc.github.io/tatami/classtatami_1_1Matrix.html',1,'tatami']]],
+  ['matrix_3c_20valueout_5f_2c_20indexout_5f_20_3e_3',['Matrix&lt; ValueOut_, IndexOut_ &gt;',['https://tatami-inc.github.io/tatami/classtatami_1_1Matrix.html',1,'tatami']]],
+  ['myopicdenseextractor_4',['MyopicDenseExtractor',['https://tatami-inc.github.io/tatami/classtatami_1_1MyopicDenseExtractor.html',1,'tatami']]],
+  ['myopicdensewrapper_5',['MyopicDenseWrapper',['https://tatami-inc.github.io/tatami/classtatami_1_1MyopicDenseWrapper.html',1,'tatami']]],
+  ['myopicsparseextractor_6',['MyopicSparseExtractor',['https://tatami-inc.github.io/tatami/classtatami_1_1MyopicSparseExtractor.html',1,'tatami']]],
+  ['myopicsparsewrapper_7',['MyopicSparseWrapper',['https://tatami-inc.github.io/tatami/classtatami_1_1MyopicSparseWrapper.html',1,'tatami']]]
 ];
