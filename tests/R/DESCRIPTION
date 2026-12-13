@@ -16,5 +16,5 @@ LinkingTo:
 Suggests:
     testthat
 SystemRequirements: C++17
-RoxygenNote: 7.3.2
 Encoding: UTF-8
+Config/roxygen2/version: 8.1.2

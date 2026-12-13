@@ -8,8 +8,8 @@
 #include "aarand/aarand.hpp"
 
 #include "utils.hpp"
+#include "RankedVector.hpp"
 #include "scaled_ranks.hpp"
-#include "SubsetSanitizer.hpp"
 #include "l2.hpp"
 
 #include <vector>
@@ -92,9 +92,6 @@ Float_ get_sparse_value(const CompressedSparseVector<Index_, Float_>& x, const I
 
 template<typename Index_, typename Float_>
 Float_ get_sparse_zero(const CompressedSparseVector<Index_, Float_>& x) { return x.zero; }
-
-template<typename Index_, typename Float_>
-void check_sparse_index_sorted_and_unique(const CompressedSparseVector<Index_, Float_>& x) { assert(is_sorted_unique(x.number, x.index)); }
 
 /*** KMKNN building ***/ 
 
@@ -516,20 +513,9 @@ BuiltReference<Index_, Float_> build_reference_raw(
         }
     }
 
-    std::optional<SubsetNoop<ref_sparse_, Index_> > subnoop;
-    std::optional<SubsetSanitizer<ref_sparse_, Index_> > subsorted;
-    const std::vector<Index_>* subptr;
-    const bool subset_noop = is_sorted_unique(subset.size(), subset.data());
-    if (subset_noop) {
-        subnoop.emplace(subset);
-        subptr = &(subnoop->extraction_subset());
-    } else {
-        subsorted.emplace(subset);
-        subptr = &(subsorted->extraction_subset());
-    }
-
+    RankedVectorFiller<ref_sparse_, Index_> filler(subset);
     tatami::parallelize([&](int, Index_ start, Index_ len) {
-        tatami::VectorPtr<Index_> subset_ptr(tatami::VectorPtr<Index_>{}, subptr);
+        tatami::VectorPtr<Index_> subset_ptr(tatami::VectorPtr<Index_>{}, &subset);
         auto ext = tatami::consecutive_extractor<ref_sparse_>(ref, false, start, len, std::move(subset_ptr));
         auto vbuffer = sanisizer::create<std::vector<Value_> >(num_markers);
         auto ibuffer = [&](){
@@ -551,12 +537,7 @@ BuiltReference<Index_, Float_> build_reference_raw(
                     return ext->fetch(vbuffer.data());
                 }
             }();
-
-            if (subset_noop) {
-                subnoop->fill_ranks(col, query_ranked); 
-            } else {
-                subsorted->fill_ranks(col, query_ranked); 
-            }
+            filler.fill_ranks(col, query_ranked); 
 
             const auto curlab = labels[c];
             const auto curoff = label_offsets[c];

@@ -8,7 +8,6 @@
  */
 
 #include "Markers.hpp"
-#include "Intersection.hpp"
 #include "train_single.hpp"
 #include "train_integrated.hpp"
 #include "classify_single.hpp"

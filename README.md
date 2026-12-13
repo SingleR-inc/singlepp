@@ -40,6 +40,7 @@ auto trained = singlepp::train_single(
 );
 
 // Classifying cells in the test matrix.
+// This should have the same number and order of genes in its rows.
 singlepp::ClassifySingleOptions class_opt;
 auto res = singlepp::classify_single(test_mat, trained, class_opt);
 ```
@@ -67,64 +68,6 @@ The `classic_markers` can then be directly used in `train_single()` as shown abo
 Other marker detection schemes can also be used here, depending on the type of reference dataset.
 For bulk RNA-seq, we could use more advanced approaches based on pairwise differential expression analyses with [**edgeR**](https://bioconductor.org/packages/edgeR) and related packages.
 For single-cell references, users may be interested in some of the differential analysis methods in the [**libscran**](https://github.com/libscran/scran_markers) library.
-
-By default, it is expected that the `markers` supplied to `train_single()` has already been filtered to only the top markers for each pairwise comparison.
-However, in some cases, it might be more convenient for `markers` to contain a ranking of all genes such that the desired subset of top markers can be chosen later.
-This is achieved by setting `TrainSingleOptions::top` to the desired number of markers per comparison.
-In the example below, setting `top = 20` is roughly equivalent to slicing each vector in `markers` to the top 20 entries before calling `train_single()`.
-
-```cpp
-train_opt.top = 20;
-auto trained20 = singlepp::train_single(
-    ref_mat,
-    ref_labels.data(),
-    ref_markers,
-    train_opt
-);
-```
-
-## Intersecting feature sets
-
-Often the reference dataset will not have the same genes as the test dataset.
-To handle this case, users should call `train_single()` with the row identifiers of the reference and test matrices.
-If a gene is not in the intersection of reference/test identifiers, it will be ignored in the rest of the analysis, even if it was specifically requested in `ref_markers`.
-
-```cpp
-test_names; // vector of feature IDs for the test data
-ref_names; // vector of feature IDs for the reference data
-
-// Instruct the function to select the top 20 markers from ref_markers after
-// discarding any genes that are not present in the test matrix. 
-train_opt.top = 20;
-
-// Optionally, we can collect the subset of genes in the reference matrix
-// that will be used as markers during classification.
-std::vector<int> ref_markers;
-
-auto trained_intersect = singlepp::train_single(
-    test_mat.nrow(),
-    test_names.data(),
-    ref_mat,
-    ref_names.data(),
-    ref_labels.data(), 
-    ref_markers,
-    &ref_subset,
-    train_opt
-);
-```
-
-Then, `classify_single()` will perform classification using only the intersection of genes between the two datasets:
-
-```cpp
-auto res_intersect = singlepp::classify_single(
-    test_mat,
-    trained_intersect,
-    class_opt
-);
-```
-
-The gene identifiers can be anything that can be hashed and compared.
-These are most commonly `std::string`s but can also be integers (e.g., for Entrez IDs).
 
 ## Integrating results across references
 

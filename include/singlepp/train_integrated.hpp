@@ -7,7 +7,6 @@
 
 #include "build_reference.hpp"
 #include "Markers.hpp"
-#include "Intersection.hpp"
 #include "utils.hpp"
 
 #include <vector>
@@ -42,7 +41,6 @@ struct TrainIntegratedInput {
     const Label_* labels;
     PerLabelMarkers<Index_> markers;
     Index_ test_nrow;
-    std::optional<Intersection<Index_> > intersection;
     /**
      * @endcond
      */
@@ -80,95 +78,6 @@ TrainIntegratedInput<Value_, Index_, Label_> prepare_integrated_input(
     output.labels = labels;
     output.markers = std::move(markers);
     output.test_nrow = output.ref->nrow(); // remember, test and ref are assumed to have the same features.
-    return output;
-}
-
-/**
- * Prepare a reference dataset for `train_integrated()`.
- * This overload requires an existing intersection between the test and reference datasets. 
- * All inputs are expected to remain valid until `train_integrated()` is called.
- *
- * @tparam Index_ Integer type of the row/column indices of the matrix.
- * @tparam Value_ Numeric type of the matrix values.
- * @tparam Label_ Integer type of the labels.
- *
- * @param test_nrow Number of features in the test dataset.
- * @param intersection Vector defining the intersection of genes between the test and reference datasets. 
- * Each pair corresponds to a gene where the first and second elements represent the row indices of that gene in the test and reference matrices, respectively.
- * The first element of each pair should be non-negative and less than `test_nrow`, while the second element should be non-negative and less than `ref->nrow()`.
- * See `intersect_genes()` for more details.
- * @param ref Matrix containing the reference expression values, where rows are genes and columns are reference profiles.
- * The number and identity of genes should be consistent with `intersection`.
- * The matrix should have at least one column.
- * @param[in] labels Pointer to an array of length equal to the number of columns of `ref`, containing the label for each reference profile.
- * Labels should be integers in `[0, markers.size())`.
- * Each label in this range should occur at least once in `labels`, i.e., each label should be represented by at least one reference profile.
- * @param markers Vector of label-specific markers, of length equal to the number of unique labels.
- * Each marker gene should be defined as a row index in `ref`.
- * See `singlepp::PerLabelMarkers` for more details.
- *
- * @return An opaque input object for `train_integrated()`.
- */
-template<typename Index_, typename Value_, typename Label_>
-TrainIntegratedInput<Value_, Index_, Label_> prepare_integrated_input(
-    Index_ test_nrow,
-    Intersection<Index_> intersection,
-    std::shared_ptr<const tatami::Matrix<Value_, Index_> > ref, 
-    const Label_* labels, 
-    PerLabelMarkers<Index_> markers
-) {
-    TrainIntegratedInput<Value_, Index_, Label_> output;
-    output.ref = std::move(ref);
-    output.labels = labels;
-    output.markers = std::move(markers);
-    output.test_nrow = test_nrow;
-    output.intersection = std::move(intersection);
-    return output;
-}
-
-/**
- * Prepare a reference dataset for `train_integrated()`.
- * This overload automatically identifies the intersection of genes between the test and reference datasets.
- * All inputs are expected to remain valid until `train_integrated()` is called.
- *
- * @tparam Index_ Integer type of the row/column indices of the matrix.
- * @tparam Id_ Type of the gene identifier. 
- * @tparam Value_ Numeric type of the matrix values.
- * @tparam Label_ Integer type of the labels.
- *
- * @param test_nrow Number of rows (i.e., genes) in the test dataset.
- * @param[in] test_id Pointer to an array of length equal to `test_nrow`.
- * This should contain a unique identifier for each row of `mat`, typically a gene name or index.
- * If any duplicate IDs are present, only the first occurrence is used.
- * @param ref Pointer to a matrix for the reference expression values, where rows are genes and columns are reference profiles.
- * The matrix should have at least one column.
- * @param[in] ref_id Pointer to an array equal to the number of rows of `ref`.
- * This should contain a unique identifier for each row in `ref`, comparable to those in `test_id`.
- * If any duplicate IDs are present, only the first occurrence is used.
- * @param[in] labels Poitner to an array of length equal to the number of columns of `ref`, containing the label for each sample.
- * Labels should be integers in `[0, markers.size())`.
- * Each label in this range should occur at least once in `labels`, i.e., each label should be represented by at least one reference profile.
- * @param markers Vector of label-specific markers, of length equal to the number of unique labels.
- * Each marker gene should be defined as a row index in `ref`.
- * See `singlepp::PerLabelMarkers` for more details.
- *
- * @return An opaque input object for `train_integrated()`.
- */
-template<typename Index_, typename Id_, typename Value_, typename Label_>
-TrainIntegratedInput<Value_, Index_, Label_> prepare_integrated_input(
-    Index_ test_nrow,
-    const Id_* test_id, 
-    std::shared_ptr<const tatami::Matrix<Value_, Index_> > ref, 
-    const Id_* ref_id, 
-    const Label_* labels,
-    PerLabelMarkers<Index_> markers
-) {
-    TrainIntegratedInput<Value_, Index_, Label_> output;
-    output.ref = std::move(ref);
-    output.labels = labels;
-    output.markers = std::move(markers);
-    output.test_nrow = test_nrow;
-    output.intersection = intersect_genes(test_nrow, test_id, output.ref->nrow(), ref_id);
     return output;
 }
 
@@ -360,84 +269,6 @@ void train_integrated_per_reference_simple(
         }
     }, NC, options.num_threads);
 }
-
-template<bool ref_sparse_, typename Value_, typename Index_, typename Label_>
-void train_integrated_per_reference_intersect(
-    const TrainIntegratedInput<Value_, Label_, Index_>& input,
-    const std::vector<Index_>& remap_test_to_universe,
-    const Index_ test_nrow,
-    const TrainIntegratedOptions& options,
-    const std::vector<Index_>& positions,
-    std::vector<std::vector<RankedVector<Index_, Index_> > >& out_ranked,
-    typename std::conditional<ref_sparse_, std::vector<std::vector<RankedVector<Index_, Index_> > >&, bool>::type other_ranked 
-) {
-    const auto& ref = *(input.ref);
-    const auto NC = ref.ncol();
-
-    std::vector<Index_> ref_subset;
-    sanisizer::reserve(ref_subset, input.intersection->size());
-    auto remap_ref_subset_to_universe = sanisizer::create<std::vector<Index_> >(ref.nrow(), test_nrow); // all entries of remap_test_to_universe are less than test_nrow. 
-    for (const auto& pair : *(input.intersection)) {
-        const auto rdex = remap_test_to_universe[pair.first];
-        if (rdex != test_nrow) {
-            ref_subset.push_back(pair.second);
-            remap_ref_subset_to_universe[pair.second] = rdex;
-        }
-    }
-    std::sort(ref_subset.begin(), ref_subset.end());
-
-    typename std::conditional<ref_sparse_, bool, std::vector<Index_> >::type remap_dense_to_universe;
-    if constexpr(!ref_sparse_) {
-        remap_dense_to_universe.reserve(ref_subset.size());
-        for (auto r : ref_subset) {
-            remap_dense_to_universe.push_back(remap_ref_subset_to_universe[r]);
-        }
-    }
-
-    tatami::parallelize([&](int, Index_ start, Index_ len) {
-        const auto ref_subset_size = ref_subset.size();
-        auto vbuffer = sanisizer::create<std::vector<Value_> >(ref_subset_size);
-        auto ibuffer = [&]() {
-            if constexpr(ref_sparse_) {
-                return sanisizer::create<std::vector<Index_> >(ref_subset_size);
-            } else {
-                return false;
-            }
-        }();
-
-        RankedVector<Value_, Index_> tmp_ranked;
-        tmp_ranked.reserve(ref_subset_size);
-        tatami::VectorPtr<Index_> to_extract_ptr(tatami::VectorPtr<Index_>{}, &ref_subset);
-        auto ext = tatami::consecutive_extractor<ref_sparse_>(ref, false, start, len, std::move(to_extract_ptr));
-
-        for (Index_ c = start, end = start + len; c < end; ++c) {
-            tmp_ranked.clear();
-
-            if constexpr(ref_sparse_) {
-                auto info = ext->fetch(vbuffer.data(), ibuffer.data());
-                for (I<decltype(info.number)> i = 0; i < info.number; ++i) {
-                    tmp_ranked.emplace_back(info.value[i], remap_ref_subset_to_universe[info.index[i]]);
-                }
-            } else {
-                auto ptr = ext->fetch(vbuffer.data());
-                for (I<decltype(ref_subset_size)> i = 0; i < ref_subset_size; ++i) {
-                    tmp_ranked.emplace_back(ptr[i], remap_dense_to_universe[i]);
-                }
-            }
-
-            std::sort(tmp_ranked.begin(), tmp_ranked.end());
-
-            if constexpr(ref_sparse_) {
-                const auto tStart = tmp_ranked.begin(), tEnd = tmp_ranked.end();
-                auto zero_ranges = find_zero_ranges<Value_, Index_>(tStart, tEnd);
-                simplify_ranks<Value_, Index_>(tStart, zero_ranges.first, out_ranked[input.labels[c]][positions[c]]);
-                simplify_ranks<Value_, Index_>(zero_ranges.second, tEnd, other_ranked[input.labels[c]][positions[c]]);
-            } else {
-                simplify_ranks(tmp_ranked, out_ranked[input.labels[c]][positions[c]]);
-            }
-        }
-    }, NC, options.num_threads);
-}
 /**
  * @endcond
  */
@@ -454,6 +285,7 @@ void train_integrated_per_reference_intersect(
  */
 template<typename Value_, typename Index_, typename Label_>
 TrainedIntegrated<Index_> train_integrated(const std::vector<TrainIntegratedInput<Value_, Index_, Label_> >& inputs, const TrainIntegratedOptions& options) {
+    const auto nrefs = inputs.size();
 
     // Checking that the number of genes in the test dataset are consistent.
     Index_ test_nrow = 0;
@@ -466,19 +298,7 @@ TrainedIntegrated<Index_> train_integrated(const std::vector<TrainIntegratedInpu
         }
     }
 
-    // For references with intersections, we need to map the marker indices to the test rows, for comparability across references.
-    const auto nrefs = inputs.size();
-    std::vector<std::vector<Index_> > remap_intersection_to_test_index; 
-    for (I<decltype(nrefs)> r  = 0; r < nrefs; ++r) {
-        if (inputs[r].intersection.has_value()) {
-            sanisizer::resize(remap_intersection_to_test_index, nrefs);
-            break;
-        }
-    }
-
-    // Identify the union of all marker genes as the universe, but excluding those markers that are not present in all intersections.
-    // Specifically, 'universe' contains sorted and unique row indices for the test matrix, where 'remap_test_to_universe[universe[i]] == i'.
-    // 'remap_test_to_universe[k]' defaults to the max number of rows in the test if 'k' is not present in all intersections. 
+    // Identify the union of all marker genes as the universe.
     std::vector<Index_> universe;
     auto remap_test_to_universe = sanisizer::create<std::vector<Index_> >(test_nrow, test_nrow); 
     {
@@ -488,55 +308,22 @@ TrainedIntegrated<Index_> train_integrated(const std::vector<TrainIntegratedInpu
 
         for (I<decltype(nrefs)> r  = 0; r < nrefs; ++r) {
             const auto& markers = inputs[r].markers;
-            const auto& inter = inputs[r].intersection;
-
-            if (inter.has_value()) {
-                auto& cur_test_remap = remap_intersection_to_test_index[r];
-                sanisizer::resize(cur_test_remap, inputs[r].ref->nrow(), test_nrow); // again, default to the max number of rows if not present in the current intersection.
-                for (const auto& pp : *inter) {
-                    cur_test_remap[pp.second] = pp.first;
-                    count_refs[pp.first] += 1;
-                }
-
-                for (const auto& labmrk : markers) {
-                    for (const auto y : labmrk) {
-                        const auto ty = cur_test_remap[y];
-                        if (ty != test_nrow && !present[ty]) {
-                            present[ty] = true;
-                            universe.push_back(ty);
-                        }
+            for (const auto& labmrk : markers) {
+                for (const auto y : labmrk) {
+                    if (!present[y]) {
+                        present[y] = true;
+                        universe.push_back(y);
                     }
-                }
-
-            } else {
-                for (const auto& labmrk : markers) {
-                    for (const auto y : labmrk) {
-                        if (!present[y]) {
-                            present[y] = true;
-                            universe.push_back(y);
-                        }
-                    }
-                }
-
-                for (auto& x : count_refs) {
-                    x += 1;
                 }
             }
         }
 
+        universe.shrink_to_fit();
         std::sort(universe.begin(), universe.end());
         const auto num_universe = universe.size();
-        I<decltype(num_universe)> keep = 0;
         for (I<decltype(num_universe)> u = 0; u < num_universe; ++u) {
-            const auto marker = universe[u];
-            if (count_refs[marker] == nrefs) {
-                universe[keep] = marker;
-                remap_test_to_universe[marker] = keep;
-                ++keep;
-            }
+            remap_test_to_universe[universe[u]] = u;
         }
-        universe.resize(keep);
-        universe.shrink_to_fit();
     }
 
     // Remapping the per-label markers for this reference to refer to our universe.
@@ -547,56 +334,29 @@ TrainedIntegrated<Index_> train_integrated(const std::vector<TrainIntegratedInpu
         const auto nlabels = currefmarkers.size();
         auto& currefout = references[r];
 
-        const bool is_sparse = curinput.ref->is_sparse();
-        if (is_sparse) {
+        if (curinput.ref->is_sparse()) {
             currefout.sparse.emplace(sanisizer::as_size_type<I<decltype(*(currefout.sparse))> >(nlabels));
-        } else {
-            currefout.dense.emplace(sanisizer::as_size_type<I<decltype(*(currefout.dense))> >(nlabels));
-        }
-
-        auto get_markers = [&](I<decltype(nlabels)> l) -> std::vector<Index_>& {
-            if (is_sparse) {
-                return (*(currefout.sparse))[l].markers; 
-            } else {
-                return (*(currefout.dense))[l].markers;
-            }
-        };
-
-        if (curinput.intersection.has_value()) {
-            auto& cur_test_remap = remap_intersection_to_test_index[r];
             for (I<decltype(nlabels)> l = 0; l < nlabels; ++l) {
+                auto& markers = (*(currefout.sparse))[l].markers; 
                 const auto& curlabmarkers = currefmarkers[l];
-                auto& markers = get_markers(l);
                 markers.reserve(curlabmarkers.size());
                 for (const auto y : curlabmarkers) {
-                    const auto ty = cur_test_remap[y];
-                    if (ty != test_nrow) { // ignoring marker that can't be mapped via the current intersection.
-                        const auto universe_index = remap_test_to_universe[ty];
-                        if (universe_index != test_nrow) { // ignoring genes not present in all intersections.
-                            markers.push_back(universe_index);
-                        }
-                    }
+                    markers.push_back(remap_test_to_universe[y]);
                 }
             }
 
         } else {
+            currefout.dense.emplace(sanisizer::as_size_type<I<decltype(*(currefout.dense))> >(nlabels));
             for (I<decltype(nlabels)> l = 0; l < nlabels; ++l) {
+                auto& markers = (*(currefout.dense))[l].markers; 
                 const auto& curlabmarkers = currefmarkers[l];
-                auto& markers = get_markers(l);
                 markers.reserve(curlabmarkers.size());
                 for (const auto y : curlabmarkers) {
-                    const auto universe_index = remap_test_to_universe[y];
-                    if (universe_index != test_nrow) { // ignoring genes not present in all intersections.
-                        markers.push_back(universe_index);
-                    }
+                    markers.push_back(remap_test_to_universe[y]);
                 }
             }
         }
     }
-
-    // Not needed after this so we try to free its allocation for recycling in the next malloc call.
-    // Specifically, I want to give a chance for this memory to be re-used in train_integrated_per_reference_intersect.
-    remap_intersection_to_test_index.clear();
 
     // Now, we create ranked vectors for each profile in the reference.
     for (I<decltype(nrefs)> r = 0; r < nrefs; ++r) {
@@ -639,11 +399,15 @@ TrainedIntegrated<Index_> train_integrated(const std::vector<TrainIntegratedInpu
                 sanisizer::resize(positive_ranked[l], num_samples);
             }
 
-            if (curinput.intersection) {
-                train_integrated_per_reference_intersect<true>(curinput, remap_test_to_universe, test_nrow, options, positions, negative_ranked, positive_ranked);
-            } else {
-                train_integrated_per_reference_simple<true, Value_>(curinput, universe, remap_test_to_universe, options, positions, negative_ranked, positive_ranked);
-            }
+            train_integrated_per_reference_simple<true, Value_>(
+                curinput,
+                universe,
+                remap_test_to_universe,
+                options,
+                positions,
+                negative_ranked,
+                positive_ranked
+            );
 
             for (I<decltype(nlabels)> l = 0; l < nlabels; ++l) {
                 auto& curlabout = (*(currefout.sparse))[l];
@@ -684,11 +448,15 @@ TrainedIntegrated<Index_> train_integrated(const std::vector<TrainIntegratedInpu
                 sanisizer::resize(out_ranked[l], num_samples);
             }
 
-            if (curinput.intersection) {
-                train_integrated_per_reference_intersect<false>(curinput, remap_test_to_universe, test_nrow, options, positions, out_ranked, true);
-            } else {
-                train_integrated_per_reference_simple<false, Value_>(curinput, universe, remap_test_to_universe, options, positions, out_ranked, true);
-            }
+            train_integrated_per_reference_simple<false, Value_>(
+                curinput,
+                universe,
+                remap_test_to_universe,
+                options,
+                positions,
+                out_ranked,
+                true
+            );
 
             for (I<decltype(nlabels)> l = 0; l < nlabels; ++l) {
                 auto& curlabout = (*(currefout.dense))[l];

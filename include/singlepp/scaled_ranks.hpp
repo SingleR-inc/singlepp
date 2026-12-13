@@ -2,6 +2,7 @@
 #define SINGLEPP_SCALED_RANKS_HPP
 
 #include "utils.hpp"
+#include "RankedVector.hpp"
 
 #include "sanisizer/sanisizer.hpp"
 
@@ -12,9 +13,6 @@
 #include <cassert>
 
 namespace singlepp {
-
-template<typename Stat_, typename Index_>
-using RankedVector = std::vector<std::pair<Stat_, Index_> >;
 
 // Compute the centered rank of each observation, returning the sum of squares.
 // This can be converted into scaled ranks by multiplying the contents of 'output' with 'sum_squares_to_mult(sum_squares)'.

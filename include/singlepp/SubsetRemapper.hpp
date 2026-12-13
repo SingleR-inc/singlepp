@@ -33,7 +33,7 @@ namespace singlepp {
  * perform the rest of the analysis on the subsets only. This is primarily
  * intended for use on the reference rank vectors during fine-tuning, given that
  * data extracted from the reference/test matrices is already subsetted when
- * returned by SubsetSanitizer::fill_ranks().
+ * returned by RankedVectorFiller::fill_ranks().
  */
 template<typename Index_>
 class SubsetRemapper {

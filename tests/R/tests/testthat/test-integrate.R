@@ -100,37 +100,3 @@ test_that("integrated references, different quantile", {
     expect_equal(ref$scores, obs$scores)
     expect_equal(ref$delta, obs$delta)
 })
-
-test_that("integrated references, intersection", {
-    all.ngenes <- 5000
-    all.genes <- sprintf("GENE_%i", seq_len(all.ngenes))
-
-    # Setting up the data.
-    set.seed(30000)
-    ngenes_mat <- 4500
-    mat <- matrix(rnorm(ngenes_mat * 100), nrow=ngenes_mat)
-    rownames(mat) <- sample(all.genes, ngenes_mat)
-
-    refs <- labels <- markers <- results <- named.markers <- vector("list", 3)
-    for (i in seq_along(refs)) {
-        nlabels <- 5 + i
-        nprofiles <- 10 * i
-        ngenes_ref <- 4000 + i * 100
-
-        refs[[i]] <- matrix(rnorm(ngenes_ref * nprofiles), nrow=ngenes_ref)
-        rownames(refs[[i]]) <- sample(all.genes, ngenes_ref)
-
-        markers[[i]] <- mock.per.label.markers(ngenes_ref, nlabels, ntop = 20)
-        named.markers[[i]] <- relist(rownames(refs[[i]])[unlist(markers[[i]])], markers[[i]])
-
-        labels[[i]] <- mock.labels(nprofiles, nlabels)
-        results[[i]] <- sample(nlabels, ncol(mat), replace=TRUE)
-    }
-
-    ref <- naive_integrate(mat, results, refs, labels, named.markers, check.rownames=TRUE)
-    obs <- intersect_integrate(mat, rownames(mat), results, refs, lapply(refs, rownames), labels, markers)
-
-    expect_identical(ref$best, obs$best)
-    expect_equal(ref$scores, obs$scores)
-    expect_equal(ref$delta, obs$delta)
-})

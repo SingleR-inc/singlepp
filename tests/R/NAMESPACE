@@ -2,12 +2,12 @@
 
 export(classify_integrate)
 export(classify_single)
-export(intersect_integrate)
-export(intersect_single)
 export(naive_integrate)
 export(naive_single)
 importFrom(Rcpp,sourceCpp)
-importFrom(stats,cor)
-importFrom(stats,quantile)
+importFrom(stats,
+  cor,
+  quantile
+)
 importFrom(utils,head)
 useDynLib(singlepp.tests)

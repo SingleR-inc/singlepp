@@ -88,18 +88,13 @@ struct ClassifyIntegratedBuffers {
  * Strong batch effects are also likely to exist between different references, complicating the choice of marker genes when comparing between labels of different references.
  *
  * To avoid these issues, we first perform classification within each individual reference using, e.g., `classify_single()`.
- * For each test cell, we collect all the marker genes for that cell's predicted label in each reference.
- * We pool all of these collected markers to obtain a common set of interesting genes.
+ * For each test cell, we obtain the marker genes for that cell's predicted label in each reference.
+ * We pool all of the collected markers across references to obtain a common set of interesting genes.
  * Using this common set of genes, we compute the usual correlation-based score between the test cell's expression profile and its predicted label from each reference,
  * along with some fine-tuning iterations to improve resolution between similar labels.
  * The label with the highest score is considered the best representative across all references.
- *
  * This method is similar to the algorithm described in `classify_single()`,
  * except that we are choosing between the best labels from all references rather than between all labels from one reference.
- * The creation of a common gene set ensures that the correlations can be reasonably compared across references.
- * (Note that differences in the gene sets across references are tolerated by simply ignoring missing genes when computing the correlations.
- * This reduces the comparability of the scores as the actual genes used for each reference will vary; 
- * nonetheless, it is preferred to taking the intersection, which is liable to leave us with very few genes.)
  *
  * Our approach avoids any direct comparison between the expression profiles of different references,
  * allowing us to side-step the question of how to deal with the batch effects.

@@ -165,7 +165,7 @@ TEST_P(ClassifyIntegratedTest, Basic) {
 
     {
         auto by_labels = split_by_labels(labels);
-        auto wrk = test->dense_column();
+        auto wrk = test->dense(false, {});
         std::vector<double> buffer(test->nrow());
 
         for (std::size_t t = 0; t < ntest; ++t) {
@@ -209,208 +209,6 @@ TEST_P(ClassifyIntegratedTest, Basic) {
             EXPECT_EQ(output.scores[r], poutput.scores[r]);
         }
     }
-}
-
-TEST_P(ClassifyIntegratedTest, Intersected) {
-    auto param = GetParam();
-    int ntop = std::get<0>(param);
-    double quantile = std::get<1>(param);
-    int base_seed = ntop + quantile * 50;
-
-    // Creating the integrated set of references.
-    auto test_ids = simulate_test_ids(ngenes, /* seed = */ base_seed * 20);
-
-    std::vector<std::vector<int> > ref_ids;
-    ref_ids.reserve(nrefs);
-    std::vector<singlepp::PerLabelMarkers<int> > markers;
-    markers.reserve(nrefs);
-    std::vector<singlepp::TrainIntegratedInput<double, int, int> > integrated_inputs;
-    integrated_inputs.reserve(nrefs);
-
-    for (size_t r = 0; r < nrefs; ++r) {
-        unsigned long long seed = base_seed * 20 + r * 321;
-        ref_ids.push_back(simulate_ref_ids(ngenes, seed + 3));
-        const auto refptr = ref_ids.back().data();
-        markers.emplace_back(simulate_markers(num_labels[r], ngenes, /* markers = */ ntop, /* seed = */ seed + 5));
-        integrated_inputs.push_back(singlepp::prepare_integrated_input<int, int, double>(ngenes, test_ids.data(), references[r], refptr, labels[r].data(), markers.back()));
-    }
-
-    singlepp::TrainIntegratedOptions iopt;
-    auto integrated = singlepp::train_integrated(std::move(integrated_inputs), iopt);
-    EXPECT_EQ(integrated.test_nrow(), ngenes);
-    EXPECT_LE(integrated.subset().size(), ngenes);
-    EXPECT_GT(integrated.subset().size(), 0); // there had better be at least one gene here.
-
-    // Mocking up some of the best choices.
-    auto chosen = mock_best_choices(ntest, num_labels, /* seed = */ base_seed + 2468);
-    auto chosen_ptrs = pointerize_best_choices(chosen);
-
-    // Comparing to a reference calculation.
-    // This requires disabling of fine-tuning as there's no easy way to test that.
-    singlepp::ClassifyIntegratedOptions<double> copt;
-    copt.fine_tune = false;
-    copt.quantile = quantile;
-    auto output = singlepp::classify_integrated<int>(*test, chosen_ptrs, integrated, copt);
-    auto by_labels = split_by_labels(labels);
-
-    {
-        std::vector<singlepp::Intersection<int> > intersections;
-        for (size_t r = 0; r < nrefs; ++r) {
-            intersections.push_back(singlepp::intersect_genes<int>(test_ids.size(), test_ids.data(), ref_ids[r].size(), ref_ids[r].data()));
-        }
-        std::unordered_map<int, std::size_t> availability;
-        for (size_t r = 0; r < nrefs; ++r) {
-            for (const auto& ii : intersections[r]) {
-                auto it = availability.find(ii.second);
-                if (it == availability.end()) {
-                    availability[ii.second] = 1;
-                } else {
-                    it->second += 1;
-                }
-            }
-        }
-
-        auto wrk = test->dense_column();
-        std::vector<double> buffer(test->nrow());
-        for (size_t t = 0; t < ntest; ++t) {
-
-            // First, we find the current set of markers for the assigned labels of test sample 't',
-            // filtering it to only those genes that are present in all references.
-            std::unordered_set<int> current_markers;
-            for (std::size_t r = 0; r < nrefs; ++r) {
-                const auto& best_markers = markers[r][chosen[r][t]];
-                for (const auto& y : best_markers) {
-                    const auto aIt = availability.find(y);
-                    if (aIt != availability.end() && aIt->second == nrefs) {
-                        current_markers.insert(y);
-                    }
-                }
-            }
-
-            std::vector<int> universe_ref(current_markers.begin(), current_markers.end());
-            std::sort(universe_ref.begin(), universe_ref.end()); 
-            std::unordered_map<int, int> map_to_universe;
-            for (std::size_t u = 0; u < universe_ref.size(); ++u) {
-                map_to_universe[universe_ref[u]] = u;
-            }
-
-            std::vector<double> all_scores;
-            for (std::size_t r = 0; r < nrefs; ++r) {
-                // Now, we traverse the intersections to figure out the test rows that we need to match universe_ref.
-                std::vector<int> universe_test(universe_ref.size());
-                for (const auto& ii : intersections[r]) {
-                    auto it = map_to_universe.find(ii.second);
-                    if (it != map_to_universe.end()) {
-                        universe_test[it->second] = ii.first;
-                    }
-                }
-
-                auto col = wrk->fetch(t, buffer.data());
-                tatami::copy_n(col, buffer.size(), buffer.data());
-                auto scaled = quick_scaled_ranks(buffer, universe_test);
-
-                double score = naive_score(scaled, by_labels[r][chosen[r][t]], references[r].get(), universe_ref, quantile);
-                EXPECT_LT(std::abs(score - output.scores[r][t]), 1e-12);
-                all_scores.push_back(score);
-            }
-
-            auto bestIt = std::max_element(all_scores.begin(), all_scores.end());
-            const auto expected_best = bestIt - all_scores.begin();
-            const double best_score = *bestIt;
-            *bestIt = -100000;
-            const double expected_delta = best_score - *std::max_element(all_scores.begin(), all_scores.end());
-
-            // We need to account for tied labels when there are very few markers surviving in the intersection.
-            check_almost_equal_assignment(expected_best, expected_delta, output.best[t], output.delta[t]);
-        }
-    }
-
-    // Same results in parallel.
-    {
-        copt.num_threads = 3;
-        auto poutput = singlepp::classify_integrated<int>(*test, chosen_ptrs, integrated, copt);
-        EXPECT_EQ(output.best, poutput.best);
-        EXPECT_EQ(output.delta, poutput.delta);
-        for (size_t r = 0; r < nrefs; ++r) {
-            EXPECT_EQ(output.scores[r], poutput.scores[r]);
-        }
-    }
-}
-
-TEST_P(ClassifyIntegratedTest, IntersectedComparison) {
-    auto param = GetParam();
-    int ntop = std::get<0>(param);
-    double quantile = std::get<1>(param);
-    unsigned long long base_seed = ntop + quantile * 50;
-
-    // Creating the integrated set of references with intersection, along with
-    // a comparison to the simple method where we do the reorganization externally.
-    // The aim is to check that all the various gene indexing steps are done correctly.
-    std::vector<int> test_ids(ngenes);
-    std::iota(test_ids.begin(), test_ids.end(), 0);
-
-    std::vector<singlepp::TrainIntegratedInput<double, int, int> > integrated_inputs;
-    integrated_inputs.reserve(nrefs);
-    std::vector<singlepp::TrainIntegratedInput<double, int, int> > integrated_inputs_reorg;
-    integrated_inputs_reorg.reserve(nrefs);
-    std::vector<singlepp::TrainIntegratedInput<double, int, int> > integrated_inputs_shuffled;
-    integrated_inputs_shuffled.reserve(nrefs);
-
-    std::mt19937_64 rng(base_seed);
-    for (size_t r = 0; r < nrefs; ++r) {
-        const auto& refmatptr = references[r];
-        const auto labptr = labels[r].data();
-        auto testptr = test_ids.data();
-        auto ref_ids = test_ids;
-        std::shuffle(ref_ids.begin(), ref_ids.end(), rng);
-        auto refptr = ref_ids.data();
-
-        const auto markers = simulate_markers(num_labels[r], ngenes, /* markers = */ ntop, /* seed = */ r + 6);
-        integrated_inputs.push_back(singlepp::prepare_integrated_input<int, int, double>(ngenes, testptr, refmatptr, refptr, labptr, markers));
-
-        // Doing a reference calculation by reordering the matrix and then calling the non-intersection methods.
-        std::vector<int> remapping(ngenes);
-        for (std::size_t i = 0; i < ngenes; ++i) {
-            remapping[ref_ids[i]] = i;
-        }
-        auto mcopy = markers;
-        for (auto& mm : mcopy) {
-            for (auto& x : mm) {
-                x = ref_ids[x];
-            }
-        }
-        auto reorg = tatami::make_DelayedSubset(refmatptr, std::move(remapping), true);
-        integrated_inputs_reorg.push_back(singlepp::prepare_integrated_input<double, int>(std::move(reorg), labptr, mcopy));
-
-        // Also shuffling the intersection to check that the input order doesn't affect the results.
-        auto intersection = singlepp::intersect_genes<int>(ngenes, testptr, refmatptr->nrow(), refptr);
-        std::shuffle(intersection.begin(), intersection.end(), rng);
-        integrated_inputs_shuffled.push_back(singlepp::prepare_integrated_input<int, double, int>(ngenes, intersection, refmatptr, labptr, std::move(markers)));
-    }
-
-    singlepp::TrainIntegratedOptions iopt;
-    auto integrated = singlepp::train_integrated(std::move(integrated_inputs), iopt);
-    auto integrated_reorg = singlepp::train_integrated(std::move(integrated_inputs_reorg), iopt);
-    auto integrated_shuffled = singlepp::train_integrated(std::move(integrated_inputs_shuffled), iopt);
-
-    // Mocking up some of the best choices.
-    auto chosen = mock_best_choices(ntest, num_labels, /* seed = */ base_seed + 1379);
-    auto chosen_ptrs = pointerize_best_choices(chosen);
-
-    // Comparing classification results (with fine-tuning, for some test coverage).
-    singlepp::ClassifyIntegratedOptions<double> copt;
-    copt.quantile = quantile;
-    auto output = singlepp::classify_integrated<int>(*test, chosen_ptrs, integrated, copt);
-
-    auto reorganized_output = singlepp::classify_integrated<int>(*test, chosen_ptrs, integrated_reorg, copt);
-    EXPECT_EQ(output.best, reorganized_output.best);
-    EXPECT_EQ(output.scores, reorganized_output.scores);
-    EXPECT_EQ(output.delta, reorganized_output.delta);
-
-    auto shuffled_output = singlepp::classify_integrated<int>(*test, chosen_ptrs, integrated_shuffled, copt);
-    EXPECT_EQ(output.best, shuffled_output.best);
-    EXPECT_EQ(output.scores, shuffled_output.scores);
-    EXPECT_EQ(output.delta, shuffled_output.delta);
 }
 
 INSTANTIATE_TEST_SUITE_P(
@@ -492,47 +290,6 @@ TEST_P(ClassifyIntegratedSparseTest, Basic) {
         auto markers = simulate_markers(num_labels[r], ngenes, ntop, base_seed + r);
         dense_integrated_inputs.push_back(singlepp::prepare_integrated_input<double, int>(dense_references[r], labptr, markers));
         sparse_integrated_inputs.push_back(singlepp::prepare_integrated_input<double, int>(sparse_references[r], labptr, std::move(markers)));
-    }
-
-    singlepp::TrainIntegratedOptions iopt;
-    auto dense_integrated = singlepp::train_integrated(dense_integrated_inputs, iopt);
-    auto sparse_integrated = singlepp::train_integrated(sparse_integrated_inputs, iopt);
-
-    // Mocking up some of the best choices.
-    auto chosen = mock_best_choices(ntest, num_labels, /* seed = */ base_seed);
-    auto chosen_ptrs = pointerize_best_choices(chosen);
-
-    singlepp::ClassifyIntegratedOptions<double> copt;
-    copt.quantile = quantile;
-    auto expected = singlepp::classify_integrated<int>(*dense_test, chosen_ptrs, dense_integrated, copt);
-
-    auto sparse_to_dense = singlepp::classify_integrated<int>(*sparse_test, chosen_ptrs, dense_integrated, copt);
-    check_almost_equal_sparse_results(expected, sparse_to_dense);
-
-    auto dense_to_sparse = singlepp::classify_integrated<int>(*dense_test, chosen_ptrs, sparse_integrated, copt);
-    check_almost_equal_sparse_results(expected, dense_to_sparse);
-
-    auto sparse_to_sparse = singlepp::classify_integrated<int>(*sparse_test, chosen_ptrs, sparse_integrated, copt);
-    check_almost_equal_sparse_results(expected, sparse_to_sparse);
-}
-
-TEST_P(ClassifyIntegratedSparseTest, Intersect) {
-    auto param = GetParam();
-    int ntop = std::get<0>(param);
-    double quantile = std::get<1>(param);
-    unsigned long long base_seed = ntop + quantile * 55;
-
-    // Creating the integrated set of references.
-    std::vector<singlepp::TrainIntegratedInput<double, int, int> > dense_integrated_inputs, sparse_integrated_inputs;
-    dense_integrated_inputs.reserve(nrefs);
-    sparse_integrated_inputs.reserve(nrefs);
-
-    for (std::size_t r = 0; r < nrefs; ++r) {
-        auto inter = mock_intersection<int>(ngenes, ngenes, ngenes * 0.75, /* seed = */ base_seed + r);
-        const auto labptr = labels[r].data();
-        auto markers = simulate_markers(num_labels[r], ngenes, ntop, base_seed + r);
-        dense_integrated_inputs.push_back(singlepp::prepare_integrated_input<int, double>(ngenes, inter, dense_references[r], labptr, markers));
-        sparse_integrated_inputs.push_back(singlepp::prepare_integrated_input<int, double>(ngenes, std::move(inter), sparse_references[r], labptr, std::move(markers)));
     }
 
     singlepp::TrainIntegratedOptions iopt;
@@ -652,7 +409,7 @@ TEST_F(ClassifyIntegratedOtherTest, FineTuneExactRecovery) {
         const auto& refmat = *(references[r]);
         const int NC = refmat.ncol();
         const int NR = refmat.nrow();
-        auto ext = refmat.dense_column();
+        auto ext = refmat.dense(false, {});
         std::vector<double> buffer(NR);
 
         std::vector<int> dummy_assigned(NC);
@@ -879,7 +636,7 @@ TEST(ClassifyIntegrated, FineTuneSparse) {
     singlepp::AnnotateIntegrated<true, int, double, double> sparse_ft2(sparse_precomp);
 
     const auto nmarkers = dense_integrated.subset().size();
-    auto wrk = new_test->dense_column(dense_integrated.subset());
+    auto wrk = new_test->dense(false, std::make_shared<const std::vector<int> >(dense_integrated.subset()), {});
     std::vector<double> buffer(nmarkers);
     std::vector<int> refs_in_use;
 

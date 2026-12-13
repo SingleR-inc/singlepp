@@ -90,7 +90,7 @@ public:
     {
         assert(is_sorted_unique(subset.size(), subset.data()));
 
-        const auto nlabels = my_built.dense.has_value() ? my_built.dense->size() : my_built.sparse->size();
+        [[maybe_unused]] const auto nlabels = my_built.dense.has_value() ? my_built.dense->size() : my_built.sparse->size();
         assert(sanisizer::is_equal(my_markers.size(), nlabels));
         for ([[maybe_unused]] const auto& mm : my_markers) {
             assert(sanisizer::is_equal(mm.size(), nlabels));
@@ -160,12 +160,8 @@ public:
 
 /**
  * Prepare a single labelled reference dataset for use in `classify_single()`.
- * This involves pre-ranking the markers based on their expression in each reference profile,
- * so that the Spearman correlations can be computed without repeated sorting. 
- * We also construct neighbor search indices for rapid calculation of the classification score.
- *
+ * This involves pre-ranking the markers based on their expression in each reference profile, so that the Spearman correlations can be computed without repeated sorting. 
  * The classifier returned by this function should only be used in `classify_single()` with a test dataset that has the same genes as the reference dataset.
- * If the test dataset has different genes, use the `train_single()` overloads that accept the intersection of genes between the test and reference dataset.
  * 
  * @tparam Value_ Numeric type of the matrix values.
  * @tparam Index_ Integer type of the row/column indices of the matrix.
@@ -175,10 +171,10 @@ public:
  * @param ref Matrix for the reference expression profiles.
  * Rows are genes while columns are profiles.
  * @param[in] labels An array of length equal to the number of columns of `ref`, containing the label for each reference profile.
- * Labels should be integers in `[0, markers.size())`.
+ * Labels should be integers in \f$[0, L)\f$ where \f$L\f$ is the number of unique labels.
  * Each label in this range should occur at least once in `labels`, i.e., each label should be represented by at least one reference profile.
  * @param markers A vector of vectors of ranked marker genes for each pairwise comparison between labels. 
- * The sizes of the inner and outer vectors should be equal to the number of unique labels.
+ * Both `markers.size()` and `markers[i].size()` should be equal to the number of unique labels \f$L\f$.
  * Each marker gene should be defined as a row index in `ref`.
  * See `singlepp::PairwiseMarkers` for more details.
  * @param options Further options.
@@ -197,110 +193,6 @@ TrainedSingle<Index_, Float_> train_single(
     auto subref = build_reference<Float_>(ref, labels, num_labels, subset, options.num_threads);
     const Index_ test_nrow = ref.nrow(); // remember, test and ref are assumed to have the same features.
     return TrainedSingle<Index_, Float_>(test_nrow, std::move(markers), std::move(subset), std::move(subref));
-}
-
-/**
- * Overload of `train_single()` that uses a pre-computed intersection of genes between the reference dataset and an as-yet-unspecified test dataset.
- * Most users will prefer to use the other `train_single()` overload that accepts `test_id` and `ref_id` and computes the intersection automatically.
- *
- * The classifier returned by this function should only be used in `classify_single()` with a test dataset that is compatible with the mappings in `intersection`.
- * That is, the gene in the `intersection[i].first`-th row of the test dataset should correspond to the `intersection[i].second`-th row of the reference dataset.
- *
- * @tparam Float_ Floating-point type of the correlations and scores.
- * @tparam Index_ Integer type of the row/column indices of the matrix.
- * @tparam Value_ Numeric type of the matrix values.
- * @tparam Label_ Integer type of the reference labels.
- *
- * @param test_nrow Number of features in the test dataset.
- * @param intersection Vector defining the intersection of genes between the test and reference datasets.
- * Each pair corresponds to a gene where the first and second elements represent the row indices of that gene in the test and reference matrices, respectively.
- * The first element of each pair should be non-negative and less than `test_nrow`, while the second element should be non-negative and less than `ref->nrow()`.
- * See `intersect_genes()` for more details.
- * @param ref An expression matrix for the reference expression profiles, where rows are genes and columns are cells.
- * This should have non-zero columns.
- * @param[in] labels An array of length equal to the number of columns of `ref`, containing the label for each reference profile.
- * Labels should be integers in `[0, markers.size())`.
- * Each label in this range should occur at least once in `labels`, i.e., each label should be represented by at least one reference profile.
- * @param markers A vector of vectors of ranked marker genes for each pairwise comparison between labels. 
- * The sizes of the inner and outer vectors should be equal to the number of unique labels.
- * Each marker gene should be defined as a row index in `ref`.
- * See `singlepp::PairwiseMarkers` for more details.
- * @param[out] ref_subset Pointer to a vector in which to store the subset of rows of `ref` that contains the markers to be used for classification.
- * On output, the vector is filled with unique (but not necessarily sorted) row indices of length equal to `TrainedSingle::subset()`,
- * where each value contains the reference row that matches the test row indexed by the corresponding entry of `TrainedSingle::subset()`.
- * If `NULL`, the rows of the reference matrix are not returned.
- * @param options Further options.
- *
- * @return A pre-built classifier that can be used in `classify_single()`. 
- */
-template<typename Float_ = double, typename Index_, typename Value_, typename Label_>
-TrainedSingle<Index_, Float_> train_single(
-    Index_ test_nrow,
-    const Intersection<Index_>& intersection,
-    const tatami::Matrix<Value_, Index_>& ref, 
-    const Label_* labels,
-    PairwiseMarkers<Index_> markers,
-    std::vector<Index_>* ref_subset,
-    const TrainSingleOptions& options
-) {
-    auto pairs = subset_to_markers(test_nrow, intersection, ref.nrow(), markers);
-    const auto num_labels = markers.size();
-    auto subref = build_reference<Float_>(ref, labels, num_labels, pairs.second, options.num_threads);
-    if (ref_subset) {
-        *ref_subset = std::move(pairs.second);
-    }
-    return TrainedSingle<Index_, Float_>(test_nrow, std::move(markers), std::move(pairs.first), std::move(subref));
-}
-
-/**
- * Overload of `train_single()` that uses the intersection of genes between the reference dataset and a (future) test dataset.
- * This is useful when the genes are not in the same order and number across the test and reference datasets.
- *
- * The classifier returned by this function should only be used in `classify_single()` with a test dataset
- * that has `test_nrow` rows with the same order and identity of genes as in `test_id`.
- *
- * @tparam Float_ Floating-point type of the correlations and scores.
- * @tparam Index_ Integer type of the row/column indices of the matrix.
- * @tparam Id_ Type of the gene identifier for each row, typically integer or string.
- * @tparam Value_ Numeric type of the matrix values.
- * @tparam Label_ Integer type of the reference labels.
- *
- * @param test_nrow Number of rows (genes) in the test dataset.
- * @param[in] test_id Pointer to an array of length equal to `test_nrow`, containing a gene identifier for each row of the test dataset.
- * If any duplicate IDs are present, only the first occurrence is used.
- * @param ref An expression matrix for the reference expression profiles, where rows are genes and columns are cells.
- * This should have non-zero columns.
- * @param[in] ref_id Pointer to an array of length equal to the number of rows of `ref`, containing a gene identifier for each row of the reference dataset.
- * Identifiers should be comparable to those in `test_id`.
- * If any duplicate IDs are present, only the first occurrence is used.
- * @param[in] labels An array of length equal to the number of columns of `ref`, containing the label for each reference profile.
- * Labels should be integers in `[0, markers.size())`.
- * Each label in this range should occur at least once in `labels`, i.e., each label should be represented by at least one reference profile.
- * @param markers A vector of vectors of ranked marker genes for each pairwise comparison between labels. 
- * The sizes of the inner and outer vectors should be equal to the number of unique labels.
- * Each marker gene should be defined as a row index in `ref`.
- * See `singlepp::PairwiseMarkers` for more details.
- * @param[out] ref_subset Pointer to a vector in which to store the subset of rows of `ref` that contains the markers to be used for classification.
- * On output, the vector is filled with unique (but not necessarily sorted) row indices of length equal to `TrainedSingle::subset()`,
- * where each value contains the reference row that matches the test row indexed by the corresponding entry of `TrainedSingle::subset()`.
- * If `NULL`, the rows of the reference matrix are not returned.
- * @param options Further options.
- *
- * @return A pre-built classifier that can be used in `classify_single()`.
- */
-template<typename Float_ = double, typename Index_, typename Id_, typename Value_, typename Label_>
-TrainedSingle<Index_, Float_> train_single(
-    Index_ test_nrow,
-    const Id_* test_id, 
-    const tatami::Matrix<Value_, Index_>& ref, 
-    const Id_* ref_id, 
-    const Label_* labels,
-    PairwiseMarkers<Index_> markers,
-    std::vector<Index_>* ref_subset,
-    const TrainSingleOptions& options
-) {
-    auto intersection = intersect_genes(test_nrow, test_id, ref.nrow(), ref_id);
-    return train_single(test_nrow, intersection, ref, labels, std::move(markers), ref_subset, options);
 }
 
 }

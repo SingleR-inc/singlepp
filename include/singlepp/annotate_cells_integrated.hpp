@@ -8,7 +8,6 @@
 #include "scaled_ranks.hpp"
 #include "l2.hpp"
 #include "SubsetRemapper.hpp"
-#include "SubsetSanitizer.hpp"
 #include "train_integrated.hpp"
 #include "find_best_and_delta.hpp"
 #include "fill_labels_in_use.hpp"
@@ -306,7 +305,7 @@ void annotate_cells_integrated_raw(
     int num_threads
 ) {
     const auto& subset = trained.subset();
-    SubsetNoop<query_sparse_, Index_> subsorted(subset);
+    RankedVectorFiller<query_sparse_, Index_> filler(subset);
 
     if (quantile < 0 || quantile > 1) {
         throw std::runtime_error("'quantile' should be in [0, 1]");
@@ -342,7 +341,7 @@ void annotate_cells_integrated_raw(
         // We perform an indexed extraction, so all subsequent indices
         // will refer to indices into this subset (i.e., 'universe').
         tatami::VectorPtr<Index_> universe_ptr(tatami::VectorPtr<Index_>{}, &subset);
-        auto mat_work = tatami::consecutive_extractor<query_sparse_>(&test, false, start, len, std::move(universe_ptr));
+        auto mat_work = tatami::consecutive_extractor<query_sparse_>(test, false, start, len, std::move(universe_ptr));
 
         for (Index_ i = start, end = start + len; i < end; ++i) {
             const auto info = [&](){
@@ -352,7 +351,7 @@ void annotate_cells_integrated_raw(
                     return mat_work->fetch(vbuffer.data());
                 }
             }();
-            subsorted.fill_ranks(info, test_ranked_full);
+            filler.fill_ranks(info, test_ranked_full);
 
             ft.run_first(i, test_ranked_full, trained, assigned, precomputed.quantile_details, all_scores);
             for (I<decltype(nref)> r = 0; r < nref; ++r) {

@@ -23,10 +23,9 @@ add_executable(
     src/scaled_ranks.cpp
     src/l2.cpp
     src/SubsetRemapper.cpp
+    src/RankedVector.cpp
     src/correlations_to_score.cpp
-    src/Intersection.cpp
     src/subset_to_markers.cpp
-    src/SubsetSanitizer.cpp
     src/fill_labels_in_use.cpp
     src/classify_integrated.cpp
     src/utils.cpp

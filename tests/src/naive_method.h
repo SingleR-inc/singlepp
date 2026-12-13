@@ -18,7 +18,7 @@ auto split_by_label(size_t nlabels, const Labels& labels) {
 template<class RefMatrix>
 double naive_score(const std::vector<double>& scaled_test, const std::vector<int>& in_label, const RefMatrix& refs, const std::vector<int>& subset, double quantile) {
     std::vector<double> l2;
-    auto wrk = refs->dense_column(subset);
+    auto wrk = refs->dense(false, std::make_shared<const std::vector<int> >(subset), {});
     std::vector<double> buffer(subset.size());
 
     for (auto l : in_label) {
@@ -37,7 +37,7 @@ auto naive_method(size_t nlabels, const Labels& labels, const RefMatrix& refs, c
     singlepp::ClassifySingleResults<int, double> output(mat->ncol(), nlabels);
 
     auto by_labels = split_by_label(nlabels, labels);
-    auto wrk = mat->dense_column(subset);
+    auto wrk = mat->dense(false, std::make_shared<const std::vector<int> >(subset), {});
     std::vector<double> buffer(subset.size());
 
     typedef typename Matrix::element_type::index_type Index;

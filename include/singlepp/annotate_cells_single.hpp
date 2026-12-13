@@ -7,7 +7,7 @@
 #include "sanisizer/sanisizer.hpp"
 
 #include "train_single.hpp"
-#include "SubsetSanitizer.hpp"
+#include "RankedVector.hpp"
 #include "SubsetRemapper.hpp"
 #include "find_best_and_delta.hpp"
 #include "scaled_ranks.hpp"
@@ -261,7 +261,7 @@ void annotate_cells_single_raw(
 ) {
     const auto& subset = trained.subset();
     const Index_ num_markers = subset.size(); // cast is safe as 'subset' is a unique subset of the rows of the reference matrix.
-    SubsetNoop<query_sparse_, Index_> subsorted(subset);
+    RankedVectorFiller<query_sparse_, Index_> filler(subset);
 
     const auto& built = trained.built();
     const auto& ref = get_per_label_references<ref_sparse_>(built);
@@ -280,7 +280,7 @@ void annotate_cells_single_raw(
 
     tatami::parallelize([&](int, Index_ start, Index_ length) {
         tatami::VectorPtr<Index_> subset_ptr(tatami::VectorPtr<Index_>{}, &subset);
-        auto ext = tatami::consecutive_extractor<query_sparse_>(&test, false, start, length, std::move(subset_ptr));
+        auto ext = tatami::consecutive_extractor<query_sparse_>(test, false, start, length, std::move(subset_ptr));
 
         auto vbuffer = sanisizer::create<std::vector<Value_> >(num_markers);
         auto ibuffer = [&](){
@@ -307,7 +307,7 @@ void annotate_cells_single_raw(
             bool query_has_nonzero = false;
             if constexpr(query_sparse_) {
                 const auto info = ext->fetch(vbuffer.data(), ibuffer.data());
-                subsorted.fill_ranks(info, query_ranked);
+                filler.fill_ranks(info, query_ranked);
                 const auto qStart = query_ranked.begin(), qEnd = query_ranked.end();
                 const auto zero_ranges = find_zero_ranges<Value_, Index_>(qStart, qEnd);
 
@@ -335,7 +335,7 @@ void annotate_cells_single_raw(
 
             } else {
                 auto info = ext->fetch(vbuffer.data());
-                subsorted.fill_ranks(info, query_ranked);
+                filler.fill_ranks(info, query_ranked);
                 query_has_nonzero = scaled_ranks_dense(
                     num_markers,
                     query_ranked,

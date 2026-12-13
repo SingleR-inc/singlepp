@@ -1,25 +1,17 @@
 #' @export
-naive_integrate <- function(test, results, refs, labels, markers, quantile = 0.8, fine.tune = TRUE, tune.thresh = 0.05, check.rownames=FALSE) {
+naive_integrate <- function(test, results, refs, labels, markers, quantile = 0.8, fine.tune = TRUE, tune.thresh = 0.05) {
+    stopifnot(all(nrow(test) == vapply(refs, nrow, FUN.VALUE=0L)))
+
     scores <- matrix(0, ncol(test), length(results))
     best <- integer(ncol(test))
     delta <- numeric(ncol(test))
-
-    if (check.rownames) {
-        global.universe <- Reduce(intersect, lapply(refs, rownames))
-    } else {
-        stopifnot(all(nrow(test) == vapply(refs, nrow, FUN.VALUE=0L)))
-    }
 
     for (i in seq_len(ncol(test))) {
         cur.markers <- vector("list", length(refs))
         for (r in seq_along(refs)) {
             curbest <- results[[r]][i]
             label.markers <- markers[[r]][[curbest]]
-            if (check.rownames) {
-                cur.markers[[r]] <- intersect(global.universe, label.markers)
-            } else {
-                cur.markers[[r]] <- label.markers
-            }
+            cur.markers[[r]] <- label.markers
         }
 
         common <- sort(unique(unlist(cur.markers)))

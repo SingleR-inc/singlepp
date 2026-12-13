@@ -50,32 +50,4 @@ singlepp::PairwiseMarkers<Index_> mock_diagonal_markers(std::size_t nlabels, std
     return output;
 }
 
-template<typename Index_>
-singlepp::Intersection<Index_> mock_intersection(std::size_t n1, std::size_t n2, std::size_t shared, unsigned long long seed) {
-    std::mt19937_64 rng(seed);
-
-    auto choose = [&](std::size_t n, std::size_t s) -> auto {
-        std::vector<int> chosen;
-        for (std::size_t i = 0; i < n; ++i) {
-            double prob = (rng() % 100000) / 100000.0;
-            if (prob < static_cast<double>(s - chosen.size()) / (n - i)) {
-                chosen.push_back(i);
-            }
-        }
-        return chosen;
-    };
-
-    auto chosen1 = choose(n1, shared);
-    std::shuffle(chosen1.begin(), chosen1.end(), rng);
-    auto chosen2 = choose(n2, shared);
-    std::shuffle(chosen2.begin(), chosen2.end(), rng);
-
-    singlepp::Intersection<Index_> inter;
-    for (std::size_t i = 0; i < shared; ++i) {
-        inter.emplace_back(chosen1[i], chosen2[i]);
-    }
-
-    return inter;
-}
-
 #endif
