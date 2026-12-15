@@ -240,10 +240,24 @@
     </member>
     <member kind="function">
       <type>Index_</type>
-      <name>test_nrow</name>
+      <name>num_genes</name>
       <anchorfile>classsinglepp_1_1TrainedIntegrated.html</anchorfile>
-      <anchor>a02d3ec196329e9b41907905f14f2b302</anchor>
+      <anchor>a69a9915c25f6bdb1eea1ad4cc063e52a</anchor>
       <arglist>() const</arglist>
+    </member>
+    <member kind="function">
+      <type>Index_</type>
+      <name>num_labels</name>
+      <anchorfile>classsinglepp_1_1TrainedIntegrated.html</anchorfile>
+      <anchor>a4d1698b53941ac24729c89e7399e5dfa</anchor>
+      <arglist>(std::size_t r) const</arglist>
+    </member>
+    <member kind="function">
+      <type>Index_</type>
+      <name>num_profiles</name>
+      <anchorfile>classsinglepp_1_1TrainedIntegrated.html</anchorfile>
+      <anchor>a9af9c4fc39a16d53020f33cb5ea006f1</anchor>
+      <arglist>(std::size_t r, Index_ l) const</arglist>
     </member>
     <member kind="function">
       <type>const std::vector&lt; Index_ &gt; &amp;</type>
@@ -253,17 +267,10 @@
       <arglist>() const</arglist>
     </member>
     <member kind="function">
-      <type>std::size_t</type>
-      <name>num_labels</name>
+      <type>const PerLabelMarkers&lt; Index_ &gt; &amp;</type>
+      <name>markers</name>
       <anchorfile>classsinglepp_1_1TrainedIntegrated.html</anchorfile>
-      <anchor>af7e28abc4fc7c9b1f2645af46db94e8c</anchor>
-      <arglist>(std::size_t r) const</arglist>
-    </member>
-    <member kind="function">
-      <type>std::size_t</type>
-      <name>num_profiles</name>
-      <anchorfile>classsinglepp_1_1TrainedIntegrated.html</anchorfile>
-      <anchor>adf3bc8f97fc1d012dae31e24b3c5d19a</anchor>
+      <anchor>a6feabd264affcd82b204f69e3f36a336</anchor>
       <arglist>(std::size_t r) const</arglist>
     </member>
   </compound>
@@ -274,10 +281,24 @@
     <templarg>typename Float_</templarg>
     <member kind="function">
       <type>Index_</type>
-      <name>test_nrow</name>
+      <name>num_genes</name>
       <anchorfile>classsinglepp_1_1TrainedSingle.html</anchorfile>
-      <anchor>a1948f96fca5b3aaf7215d0272ba9d2a6</anchor>
+      <anchor>ae4068486e798e0a88ce4da8efbadb598</anchor>
       <arglist>() const</arglist>
+    </member>
+    <member kind="function">
+      <type>Index_</type>
+      <name>num_labels</name>
+      <anchorfile>classsinglepp_1_1TrainedSingle.html</anchorfile>
+      <anchor>ae0b1aea7777cff8c7219c1a00920fa86</anchor>
+      <arglist>() const</arglist>
+    </member>
+    <member kind="function">
+      <type>Index_</type>
+      <name>num_profiles</name>
+      <anchorfile>classsinglepp_1_1TrainedSingle.html</anchorfile>
+      <anchor>afb2753c0139e570f8cb43e2d09a63f9e</anchor>
+      <arglist>(Index_ l) const</arglist>
     </member>
     <member kind="function">
       <type>const PairwiseMarkers&lt; Index_ &gt; &amp;</type>
@@ -291,20 +312,6 @@
       <name>subset</name>
       <anchorfile>classsinglepp_1_1TrainedSingle.html</anchorfile>
       <anchor>a1669f0a8d2e082a9f62d05689650f23a</anchor>
-      <arglist>() const</arglist>
-    </member>
-    <member kind="function">
-      <type>std::size_t</type>
-      <name>num_labels</name>
-      <anchorfile>classsinglepp_1_1TrainedSingle.html</anchorfile>
-      <anchor>acd1d604b21e8deb287ccd5210b431bf8</anchor>
-      <arglist>() const</arglist>
-    </member>
-    <member kind="function">
-      <type>std::size_t</type>
-      <name>num_profiles</name>
-      <anchorfile>classsinglepp_1_1TrainedSingle.html</anchorfile>
-      <anchor>ae1a317b134a501627abacd439f3425bd</anchor>
       <arglist>() const</arglist>
     </member>
   </compound>

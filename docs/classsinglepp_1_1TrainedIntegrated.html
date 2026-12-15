@@ -113,14 +113,16 @@ $(function(){ initResizable(false); });
 Public Member Functions</h2></td></tr>
 <tr class="memitem:a5a0e980d87d8d47e2a319558b11aeec7" id="r_a5a0e980d87d8d47e2a319558b11aeec7"><td class="memItemLeft" align="right" valign="top">std::size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5a0e980d87d8d47e2a319558b11aeec7">num_references</a> () const</td></tr>
 <tr class="separator:a5a0e980d87d8d47e2a319558b11aeec7"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a02d3ec196329e9b41907905f14f2b302" id="r_a02d3ec196329e9b41907905f14f2b302"><td class="memItemLeft" align="right" valign="top">Index_&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a02d3ec196329e9b41907905f14f2b302">test_nrow</a> () const</td></tr>
-<tr class="separator:a02d3ec196329e9b41907905f14f2b302"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a69a9915c25f6bdb1eea1ad4cc063e52a" id="r_a69a9915c25f6bdb1eea1ad4cc063e52a"><td class="memItemLeft" align="right" valign="top">Index_&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a69a9915c25f6bdb1eea1ad4cc063e52a">num_genes</a> () const</td></tr>
+<tr class="separator:a69a9915c25f6bdb1eea1ad4cc063e52a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a4d1698b53941ac24729c89e7399e5dfa" id="r_a4d1698b53941ac24729c89e7399e5dfa"><td class="memItemLeft" align="right" valign="top">Index_&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4d1698b53941ac24729c89e7399e5dfa">num_labels</a> (std::size_t r) const</td></tr>
+<tr class="separator:a4d1698b53941ac24729c89e7399e5dfa"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9af9c4fc39a16d53020f33cb5ea006f1" id="r_a9af9c4fc39a16d53020f33cb5ea006f1"><td class="memItemLeft" align="right" valign="top">Index_&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9af9c4fc39a16d53020f33cb5ea006f1">num_profiles</a> (std::size_t r, Index_ l) const</td></tr>
+<tr class="separator:a9af9c4fc39a16d53020f33cb5ea006f1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:acfe4e0e076c698cc58dd820e8fcd884b" id="r_acfe4e0e076c698cc58dd820e8fcd884b"><td class="memItemLeft" align="right" valign="top">const std::vector&lt; Index_ &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#acfe4e0e076c698cc58dd820e8fcd884b">subset</a> () const</td></tr>
 <tr class="separator:acfe4e0e076c698cc58dd820e8fcd884b"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:af7e28abc4fc7c9b1f2645af46db94e8c" id="r_af7e28abc4fc7c9b1f2645af46db94e8c"><td class="memItemLeft" align="right" valign="top">std::size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af7e28abc4fc7c9b1f2645af46db94e8c">num_labels</a> (std::size_t r) const</td></tr>
-<tr class="separator:af7e28abc4fc7c9b1f2645af46db94e8c"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:adf3bc8f97fc1d012dae31e24b3c5d19a" id="r_adf3bc8f97fc1d012dae31e24b3c5d19a"><td class="memItemLeft" align="right" valign="top">std::size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adf3bc8f97fc1d012dae31e24b3c5d19a">num_profiles</a> (std::size_t r) const</td></tr>
-<tr class="separator:adf3bc8f97fc1d012dae31e24b3c5d19a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6feabd264affcd82b204f69e3f36a336" id="r_a6feabd264affcd82b204f69e3f36a336"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="namespacesinglepp.html#a231777a440acf10c4f38264e9c36a4e2">PerLabelMarkers</a>&lt; Index_ &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6feabd264affcd82b204f69e3f36a336">markers</a> (std::size_t r) const</td></tr>
+<tr class="separator:a6feabd264affcd82b204f69e3f36a336"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><div class="compoundTemplParams">template&lt;typename Index_&gt;<br />
@@ -132,8 +134,8 @@ class singlepp::TrainedIntegrated&lt; Index_ &gt;</div><p>Classifier that integr
   </dd>
 </dl>
 </div><h2 class="groupheader">Member Function Documentation</h2>
-<a id="af7e28abc4fc7c9b1f2645af46db94e8c" name="af7e28abc4fc7c9b1f2645af46db94e8c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af7e28abc4fc7c9b1f2645af46db94e8c">&#9670;&#160;</a></span>num_labels()</h2>
+<a id="a6feabd264affcd82b204f69e3f36a336" name="a6feabd264affcd82b204f69e3f36a336"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6feabd264affcd82b204f69e3f36a336">&#9670;&#160;</a></span>markers()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -144,7 +146,7 @@ template&lt;typename Index_ &gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::size_t <a class="el" href="classsinglepp_1_1TrainedIntegrated.html">singlepp::TrainedIntegrated</a>&lt; Index_ &gt;::num_labels </td>
+          <td class="memname">const <a class="el" href="namespacesinglepp.html#a231777a440acf10c4f38264e9c36a4e2">PerLabelMarkers</a>&lt; Index_ &gt; &amp; <a class="el" href="classsinglepp_1_1TrainedIntegrated.html">singlepp::TrainedIntegrated</a>&lt; Index_ &gt;::markers </td>
           <td>(</td>
           <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>r</em></span></td><td>)</td>
           <td> const</td>
@@ -158,7 +160,69 @@ template&lt;typename Index_ &gt; </div>
 </div><div class="memdoc">
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">r</td><td>Reference dataset of interest. </td></tr>
+    <tr><td class="paramname">r</td><td>Reference dataset of interest. This should be non-negative and less than <code><a class="el" href="#a5a0e980d87d8d47e2a319558b11aeec7">num_references()</a></code>. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section return"><dt>Returns</dt><dd>Markers for each labels, see <code>PerLabelMarkers</code> for a description of the structure. However, each marker is no longer represented by a row index into the reference matrix. Instead, each marker is represented by an index into the subset vector returned by <code><a class="el" href="#acfe4e0e076c698cc58dd820e8fcd884b">subset()</a></code>, e.g., <code><a class="el" href="#acfe4e0e076c698cc58dd820e8fcd884b">subset()</a>[markers(2)[3].front()]</code> is the row index of the first marker of the fourth label in the third reference. </dd></dl>
+
+</div>
+</div>
+<a id="a69a9915c25f6bdb1eea1ad4cc063e52a" name="a69a9915c25f6bdb1eea1ad4cc063e52a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a69a9915c25f6bdb1eea1ad4cc063e52a">&#9670;&#160;</a></span>num_genes()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Index_ &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Index_ <a class="el" href="classsinglepp_1_1TrainedIntegrated.html">singlepp::TrainedIntegrated</a>&lt; Index_ &gt;::num_genes </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<dl class="section return"><dt>Returns</dt><dd>Number of genes present in each reference. </dd></dl>
+
+</div>
+</div>
+<a id="a4d1698b53941ac24729c89e7399e5dfa" name="a4d1698b53941ac24729c89e7399e5dfa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4d1698b53941ac24729c89e7399e5dfa">&#9670;&#160;</a></span>num_labels()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Index_ &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Index_ <a class="el" href="classsinglepp_1_1TrainedIntegrated.html">singlepp::TrainedIntegrated</a>&lt; Index_ &gt;::num_labels </td>
+          <td>(</td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>r</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">r</td><td>Reference dataset of interest. This should be non-negative and less than <code><a class="el" href="#a5a0e980d87d8d47e2a319558b11aeec7">num_references()</a></code>. </td></tr>
   </table>
   </dd>
 </dl>
@@ -166,8 +230,8 @@ template&lt;typename Index_ &gt; </div>
 
 </div>
 </div>
-<a id="adf3bc8f97fc1d012dae31e24b3c5d19a" name="adf3bc8f97fc1d012dae31e24b3c5d19a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#adf3bc8f97fc1d012dae31e24b3c5d19a">&#9670;&#160;</a></span>num_profiles()</h2>
+<a id="a9af9c4fc39a16d53020f33cb5ea006f1" name="a9af9c4fc39a16d53020f33cb5ea006f1"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9af9c4fc39a16d53020f33cb5ea006f1">&#9670;&#160;</a></span>num_profiles()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -178,10 +242,14 @@ template&lt;typename Index_ &gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::size_t <a class="el" href="classsinglepp_1_1TrainedIntegrated.html">singlepp::TrainedIntegrated</a>&lt; Index_ &gt;::num_profiles </td>
+          <td class="memname">Index_ <a class="el" href="classsinglepp_1_1TrainedIntegrated.html">singlepp::TrainedIntegrated</a>&lt; Index_ &gt;::num_profiles </td>
           <td>(</td>
-          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>r</em></span></td><td>)</td>
-          <td> const</td>
+          <td class="paramtype">std::size_t</td>          <td class="paramname"><span class="paramname"><em>r</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">Index_</td>          <td class="paramname"><span class="paramname"><em>l</em></span>&#160;) const</td>
         </tr>
       </table>
   </td>
@@ -192,11 +260,12 @@ template&lt;typename Index_ &gt; </div>
 </div><div class="memdoc">
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">r</td><td>Reference dataset of interest. </td></tr>
+    <tr><td class="paramname">r</td><td>Reference dataset of interest. This should be non-negative and less than <code><a class="el" href="#a5a0e980d87d8d47e2a319558b11aeec7">num_references()</a></code>. </td></tr>
+    <tr><td class="paramname">l</td><td>Label of interest. This should be a non-negative integer that is less than <code>num_labels(r)</code>. </td></tr>
   </table>
   </dd>
 </dl>
-<dl class="section return"><dt>Returns</dt><dd>Number of profiles in this reference. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>Number of profiles for label <code>l</code> in reference <code>r</code>. </dd></dl>
 
 </div>
 </div>
@@ -252,35 +321,7 @@ template&lt;typename Index_ &gt; </div>
   </tr>
 </table>
 </div><div class="memdoc">
-<dl class="section return"><dt>Returns</dt><dd>The subset of genes in the test dataset to be used for classification. Each value is a row index into the test matrix. Values are sorted and unique. </dd></dl>
-
-</div>
-</div>
-<a id="a02d3ec196329e9b41907905f14f2b302" name="a02d3ec196329e9b41907905f14f2b302"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a02d3ec196329e9b41907905f14f2b302">&#9670;&#160;</a></span>test_nrow()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<div class="memtemplate">
-template&lt;typename Index_ &gt; </div>
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">Index_ <a class="el" href="classsinglepp_1_1TrainedIntegrated.html">singlepp::TrainedIntegrated</a>&lt; Index_ &gt;::test_nrow </td>
-          <td>(</td>
-          <td class="paramname"><span class="paramname"><em></em></span></td><td>)</td>
-          <td> const</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-<dl class="section return"><dt>Returns</dt><dd>Number of rows that should be present in the test dataset. </dd></dl>
+<dl class="section return"><dt>Returns</dt><dd>The subset of genes across all references to be used in the classification. Each entry is a row index into the reference matrices. Entries are guaranteed to be sorted and unique. </dd></dl>
 
 </div>
 </div>
