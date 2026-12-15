@@ -148,11 +148,41 @@ TEST_P(ClassifyIntegratedTest, Basic) {
         integrated_inputs.push_back(singlepp::prepare_integrated_input<double, int>(references[r], labels[r].data(), markers.back()));
     }
 
+    // Checking the methods of the trained object.
     singlepp::TrainIntegratedOptions iopt;
     auto integrated = singlepp::train_integrated(std::move(integrated_inputs), iopt);
-    EXPECT_EQ(integrated.test_nrow(), ngenes);
-    EXPECT_LE(integrated.subset().size(), ngenes);
-    EXPECT_GT(integrated.subset().size(), 0); // there had better be at least one gene here.
+    {
+        EXPECT_EQ(integrated.num_genes(), ngenes);
+        EXPECT_EQ(integrated.num_references(), nrefs);
+        const auto& processed_subset = integrated.subset();
+        EXPECT_GT(processed_subset.size(), 0); // there had better be at least one gene here.
+        EXPECT_LE(processed_subset.size(), ngenes);
+
+        std::vector<char> used(processed_subset.size());
+        for (std::size_t r = 0; r < nrefs; ++r) {
+            const auto& processed_markers = integrated.markers(r);
+            const std::size_t nlabels = integrated.num_labels(r);
+            EXPECT_EQ(nlabels, num_labels[r]);
+
+            for (std::size_t l = 0; l < nlabels; ++l) {
+                std::vector<int> remarkers;
+                for (auto p : processed_markers[l]) {
+                    remarkers.push_back(processed_subset[p]);
+                    used[p] = true;
+                }
+                EXPECT_EQ(remarkers, markers[r][l]);
+
+                size_t nsamples = 0;
+                for (auto l0 : labels[r]) {
+                    nsamples += sanisizer::is_equal(l, l0);
+                }
+                EXPECT_EQ(nsamples, integrated.num_profiles(r, l));
+            }
+        }
+        for (auto u : used) {
+            EXPECT_TRUE(u);
+        }
+    }
 
     // Mocking up some of the best choices.
     auto chosen = mock_best_choices(ntest, num_labels, /* seed = */ base_seed);
@@ -164,7 +194,6 @@ TEST_P(ClassifyIntegratedTest, Basic) {
     copt.fine_tune = false;
     copt.quantile = quantile;
     auto output = singlepp::classify_integrated<int>(*test, chosen_ptrs, integrated, copt);
-
     {
         auto by_labels = split_by_labels(labels);
         auto wrk = test->dense(false, {});

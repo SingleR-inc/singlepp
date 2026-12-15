@@ -33,36 +33,6 @@ struct TrainSingleOptions {
 };
 
 /**
- * @cond
- */
-template<typename Index_, typename Float_>
-std::size_t get_num_labels_from_built(const BuiltReference<Index_, Float_>& built) {
-    if (built.sparse.has_value()) {
-        return built.sparse->size();
-    } else {
-        return built.dense->size();
-    }
-}
-
-template<typename Index_, typename Float_>
-std::size_t get_num_profiles_from_built(const BuiltReference<Index_, Float_>& built) {
-    std::size_t n = 0;
-    if (built.sparse.has_value()) {
-        for (const auto& ref : *(built.sparse)) {
-            n += get_num_samples(ref);
-        }
-    } else {
-        for (const auto& ref : *(built->dense)) {
-            n += get_num_samples(ref);
-        }
-    }
-    return n;
-}
-/**
- * @endcond
- */
-
-/**
  * @brief Classifier trained from a single reference.
  *
  * Instances of this class should not be directly constructed, but instead returned by calling `train_single()` on a reference dataset.
@@ -71,19 +41,19 @@ std::size_t get_num_profiles_from_built(const BuiltReference<Index_, Float_>& bu
  * @tparam Index_ Integer type of the row/column indices of the matrix.
  * @tparam Float_ Floating-point type of the correlations and scores.
  */
-template<typename Index_, typename Float_>
+template<typename Index_, typename Float_> 
 class TrainedSingle {
 public:
     /**
      * @cond
      */
     TrainedSingle(
-        Index_ test_nrow,
+        Index_ nrow,
         PairwiseMarkers<Index_> markers,
         std::vector<Index_> subset,
         BuiltReference<Index_, Float_> built
     ) : 
-        my_test_nrow(test_nrow),
+        my_nrow(nrow),
         my_markers(std::move(markers)),
         my_subset(std::move(subset)),
         my_built(std::move(built)) 
@@ -101,50 +71,60 @@ public:
      */
 
 private:
-    Index_ my_test_nrow;
+    Index_ my_nrow;
     PairwiseMarkers<Index_> my_markers;
     std::vector<Index_> my_subset;
     BuiltReference<Index_, Float_> my_built;
 
 public:
     /**
-     * @return Number of rows that should be present in the test dataset.
+     * @return Number of genes in this reference.
      */
-    Index_ test_nrow() const {
-        return my_test_nrow;
+    Index_ num_genes() const {
+        return my_nrow;
     }
 
     /**
-     * @return A vector of vectors of vectors of ranked marker genes to be used in the classification.
-     * In the innermost vectors, each value is an index into the subset vector (see `subset()`),
+     * @return Number of labels in this reference.
+     */
+    Index_ num_labels() const { // Number of labels <= number of profiles as each label is non-empty, so it must fit in an Index_. 
+        if (my_built.sparse.has_value()) {
+            return my_built.sparse->size();
+        } else {
+            return my_built.dense->size();
+        }
+    }
+
+    /**
+     * @param l Label of interest.
+     * This should be a non-negative integer that is less than `num_labels()`.
+     * @return Number of profiles in this reference for the `l`-th label.
+     */
+    Index_ num_profiles(Index_ l) const {
+        if (my_built.sparse.has_value()) {
+            return get_num_samples((*(my_built.sparse))[l]);
+        } else {
+            return get_num_samples((*(my_built.dense))[l]);
+        }
+    }
+
+    /**
+     * @return Markers for each pairwise comparison between labels, see `PairwiseMarkers` for a description of the structure.
+     * However, each marker is no longer represented by a row index into the reference matrix.
+     * Instead, each marker is represented by an index into the subset vector returned by `subset()`,
      * e.g., `subset()[markers()[2][1].front()]` is the row index of the first marker of the third label over the first label.
-     * The set of marker genes is a subset of the input `markers` used in `train_single()`. 
      */
     const PairwiseMarkers<Index_>& markers() const {
         return my_markers;
     }
 
     /**
-     * @return The subset of genes in the test dataset that were used in the classification.
-     * Each value is a row index into the test matrix.
-     * Values are sorted and unique.
+     * @return The subset of genes in this reference that were used in the classification.
+     * Each entry is a row index into the reference matrix.
+     * Entries are guaranteed to be sorted and unique.
      */
     const std::vector<Index_>& subset() const {
         return my_subset;
-    }
-
-    /**
-     * @return Number of labels in this reference.
-     */
-    std::size_t num_labels() const {
-        return get_num_labels_from_built(my_built);
-    }
-
-    /**
-     * @return Number of profiles in this reference.
-     */
-    std::size_t num_profiles() const {
-        return get_num_profiles_from_built(my_built);
     }
 
     /**

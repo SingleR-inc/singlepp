@@ -400,7 +400,7 @@ void annotate_cells_single(
     Float_* delta,
     int num_threads
 ) {
-    if (!sanisizer::is_equal(trained.test_nrow(), test.nrow())) {
+    if (!sanisizer::is_equal(trained.num_genes(), test.nrow())) {
         throw std::runtime_error("number of rows in 'test' is not the same as that expected by 'trained'");
     }
 

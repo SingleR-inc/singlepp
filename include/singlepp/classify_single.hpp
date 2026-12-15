@@ -136,7 +136,7 @@ void classify_single(
     const ClassifySingleBuffers<Label_, Float_>& buffers,
     const ClassifySingleOptions<Float_>& options) 
 {
-    if (trained.test_nrow() != test.nrow()) {
+    if (trained.num_genes() != test.nrow()) {
         throw std::runtime_error("number of rows in 'test' is not the same as that used to build 'trained'");
     }
     annotate_cells_single(

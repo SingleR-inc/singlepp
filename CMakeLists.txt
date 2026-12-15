@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.24)
 
 project(
     singlepp
-    VERSION 4.0.0
+    VERSION 4.0.1
     DESCRIPTION "C++ port of the SingleR algorithm"
     LANGUAGES CXX
 )

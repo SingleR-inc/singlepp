@@ -40,7 +40,7 @@ struct TrainIntegratedInput {
     std::shared_ptr<const tatami::Matrix<Value_, Index_> > ref;
     const Label_* labels;
     PerLabelMarkers<Index_> markers;
-    Index_ test_nrow;
+    Index_ ngenes;
     /**
      * @endcond
      */
@@ -77,7 +77,7 @@ TrainIntegratedInput<Value_, Index_, Label_> prepare_integrated_input(
     output.ref = std::move(ref);
     output.labels = labels;
     output.markers = std::move(markers);
-    output.test_nrow = output.ref->nrow(); // remember, test and ref are assumed to have the same features.
+    output.ngenes = output.ref->nrow(); // remember, test and ref are assumed to have the same features.
     return output;
 }
 
@@ -86,20 +86,18 @@ TrainIntegratedInput<Value_, Index_, Label_> prepare_integrated_input(
  */
 template<typename Index_>
 struct IntegratedReference {
+    std::vector<Index_> num_profiles;
+    PerLabelMarkers<Index_> markers; // indices to 'universe'
+
     struct DensePerLabel {
-        Index_ num_samples;
-        std::vector<Index_> markers; // indices to 'universe'
         RankedVector<Index_, Index_> all_ranked; // .second contains indices to 'universe'
     };
+    std::optional<std::vector<DensePerLabel> > dense;
 
     struct SparsePerLabel {
-        Index_ num_samples;
-        std::vector<Index_> markers; // indices to 'universe'
         RankedVector<Index_, Index_> negative_ranked, positive_ranked; // .second contains indices to 'universe'
         std::vector<std::size_t> negative_indptrs, positive_indptrs; 
     };
-
-    std::optional<std::vector<DensePerLabel> > dense;
     std::optional<std::vector<SparsePerLabel> > sparse;
 };
 /**
@@ -116,8 +114,8 @@ public:
     /**
      * @cond
      */
-    TrainedIntegrated(Index_ test_nrow, std::vector<Index_> universe, std::vector<IntegratedReference<Index_> > references) :
-        my_test_nrow(test_nrow),
+    TrainedIntegrated(Index_ ngenes, std::vector<Index_> universe, std::vector<IntegratedReference<Index_> > references) :
+        my_ngenes(ngenes),
         my_universe(std::move(universe)),
         my_references(std::move(references))
     {
@@ -132,7 +130,7 @@ public:
      */
 
 private:
-    Index_ my_test_nrow;
+    Index_ my_ngenes;
     std::vector<Index_> my_universe;
     std::vector<IntegratedReference<Index_> > my_references;
 
@@ -145,16 +143,36 @@ public:
     }
 
     /**
-     * @return Number of rows that should be present in the test dataset.
+     * @return Number of genes present in each reference.
      */
-    Index_ test_nrow() const {
-        return my_test_nrow;
+    Index_ num_genes() const {
+        return my_ngenes;
     }
 
     /**
-     * @return The subset of genes in the test dataset to be used for classification.
-     * Each value is a row index into the test matrix.
-     * Values are sorted and unique.
+     * @param r Reference dataset of interest.
+     * This should be non-negative and less than `num_references()`.
+     * @return Number of labels in this reference.
+     */
+    Index_ num_labels(std::size_t r) const { // Number of labels <= number of profiles as each label is non-empty, so it must fit in an Index_. 
+        return my_references[r].num_profiles.size();
+    }
+
+    /**
+     * @param r Reference dataset of interest.
+     * This should be non-negative and less than `num_references()`.
+     * @param l Label of interest.
+     * This should be a non-negative integer that is less than `num_labels(r)`.
+     * @return Number of profiles for label `l` in reference `r`.
+     */
+    Index_ num_profiles(std::size_t r, Index_ l) const {
+        return my_references[r].num_profiles[l];
+    }
+
+    /**
+     * @return The subset of genes across all references to be used in the classification.
+     * Each entry is a row index into the reference matrices.
+     * Entries are guaranteed to be sorted and unique.
      */
     const std::vector<Index_>& subset() const {
         return my_universe;
@@ -162,34 +180,14 @@ public:
 
     /**
      * @param r Reference dataset of interest.
-     * @return Number of labels in this reference.
+     * This should be non-negative and less than `num_references()`.
+     * @return Markers for each labels, see `PerLabelMarkers` for a description of the structure.
+     * However, each marker is no longer represented by a row index into the reference matrix.
+     * Instead, each marker is represented by an index into the subset vector returned by `subset()`,
+     * e.g., `subset()[markers(2)[3].front()]` is the row index of the first marker of the fourth label in the third reference.
      */
-    std::size_t num_labels(std::size_t r) const {
-        const auto& ref = my_references[r];
-        if (ref.dense.has_value()) {
-            return ref.dense->size();
-        } else {
-            return ref.sparse->size();
-        }
-    }
-
-    /**
-     * @param r Reference dataset of interest.
-     * @return Number of profiles in this reference.
-     */
-    std::size_t num_profiles(std::size_t r) const {
-        std::size_t num_prof = 0;
-        const auto& ref = my_references[r];
-        if (ref.dense.has_value()) {
-            for (const auto& lab : *(ref.dense)) {
-                num_prof += sanisizer::sum<std::size_t>(num_prof, lab.num_samples);
-            }
-        } else {
-            for (const auto& lab : *(ref.sparse)) {
-                num_prof += sanisizer::sum<std::size_t>(num_prof, lab.num_samples);
-            }
-        }
-        return num_prof;
+    const PerLabelMarkers<Index_>& markers(std::size_t r) const {
+        return my_references[r].markers;
     }
 };
 
@@ -290,11 +288,11 @@ TrainedIntegrated<Index_> train_integrated(const std::vector<TrainIntegratedInpu
     const auto nrefs = inputs.size();
 
     // Checking that the number of genes in the test dataset are consistent.
-    Index_ test_nrow = 0;
+    Index_ ngenes = 0;
     if (inputs.size()) {
-        test_nrow = inputs.front().test_nrow;
+        ngenes = inputs.front().ngenes;
         for (const auto& in : inputs) {
-            if (!sanisizer::is_equal(in.test_nrow, test_nrow)) {
+            if (!sanisizer::is_equal(in.ngenes, ngenes)) {
                 throw std::runtime_error("inconsistent number of rows in the test dataset across entries of 'inputs'");
             }
         }
@@ -302,11 +300,11 @@ TrainedIntegrated<Index_> train_integrated(const std::vector<TrainIntegratedInpu
 
     // Identify the union of all marker genes as the universe.
     std::vector<Index_> universe;
-    auto remap_test_to_universe = sanisizer::create<std::vector<Index_> >(test_nrow, test_nrow); 
+    auto remap_test_to_universe = sanisizer::create<std::vector<Index_> >(ngenes, ngenes); 
     {
-        auto present = sanisizer::create<std::vector<char> >(test_nrow);
-        auto count_refs = sanisizer::create<std::vector<I<decltype(nrefs)> > >(test_nrow);
-        universe.reserve(test_nrow);
+        auto present = sanisizer::create<std::vector<char> >(ngenes);
+        auto count_refs = sanisizer::create<std::vector<I<decltype(nrefs)> > >(ngenes);
+        universe.reserve(ngenes);
 
         for (I<decltype(nrefs)> r  = 0; r < nrefs; ++r) {
             const auto& markers = inputs[r].markers;
@@ -335,27 +333,12 @@ TrainedIntegrated<Index_> train_integrated(const std::vector<TrainIntegratedInpu
         const auto& currefmarkers = curinput.markers;
         const auto nlabels = currefmarkers.size();
         auto& currefout = references[r];
-
-        if (curinput.ref->is_sparse()) {
-            currefout.sparse.emplace(sanisizer::as_size_type<I<decltype(*(currefout.sparse))> >(nlabels));
-            for (I<decltype(nlabels)> l = 0; l < nlabels; ++l) {
-                auto& markers = (*(currefout.sparse))[l].markers; 
-                const auto& curlabmarkers = currefmarkers[l];
-                markers.reserve(curlabmarkers.size());
-                for (const auto y : curlabmarkers) {
-                    markers.push_back(remap_test_to_universe[y]);
-                }
-            }
-
-        } else {
-            currefout.dense.emplace(sanisizer::as_size_type<I<decltype(*(currefout.dense))> >(nlabels));
-            for (I<decltype(nlabels)> l = 0; l < nlabels; ++l) {
-                auto& markers = (*(currefout.dense))[l].markers; 
-                const auto& curlabmarkers = currefmarkers[l];
-                markers.reserve(curlabmarkers.size());
-                for (const auto y : curlabmarkers) {
-                    markers.push_back(remap_test_to_universe[y]);
-                }
+        sanisizer::resize(currefout.markers, nlabels);
+        for (I<decltype(nlabels)> l = 0; l < nlabels; ++l) {
+            const auto& curlabmarkers = currefmarkers[l];
+            currefout.markers[l].reserve(curlabmarkers.size());
+            for (const auto y : curlabmarkers) {
+                currefout.markers[l].push_back(remap_test_to_universe[y]);
             }
         }
     }
@@ -376,9 +359,9 @@ TrainedIntegrated<Index_> train_integrated(const std::vector<TrainIntegratedInpu
         sanisizer::reserve(positions, NC);
 
         const auto nlabels = curinput.markers.size();
-        auto samples_per_label = sanisizer::create<std::vector<Index_> >(nlabels);
+        sanisizer::resize(currefout.num_profiles, nlabels);
         for (Index_ c = 0; c < NC; ++c) {
-            auto& pos = samples_per_label[curinput.labels[c]];
+            auto& pos = currefout.num_profiles[curinput.labels[c]];
             positions.push_back(pos);
             ++pos;
         }
@@ -387,7 +370,7 @@ TrainedIntegrated<Index_> train_integrated(const std::vector<TrainIntegratedInpu
         // in the unusual case that the 'assigned' vector is set to that label.
         // This is also consistent with the behavior of train_single().
         for (I<decltype(nlabels)> l = 0; l < nlabels; ++l) {
-            if (samples_per_label[l] == 0) {
+            if (currefout.num_profiles[l] == 0) {
                 throw std::runtime_error("no profiles available for label " + std::to_string(l) + " in reference " + std::to_string(r));
             }
         }
@@ -396,9 +379,9 @@ TrainedIntegrated<Index_> train_integrated(const std::vector<TrainIntegratedInpu
             auto negative_ranked = sanisizer::create<std::vector<std::vector<RankedVector<Index_, Index_> > > >(nlabels);
             auto positive_ranked = sanisizer::create<std::vector<std::vector<RankedVector<Index_, Index_> > > >(nlabels);
             for (I<decltype(nlabels)> l = 0; l < nlabels; ++l) {
-                const auto num_samples = samples_per_label[l];
-                sanisizer::resize(negative_ranked[l], num_samples);
-                sanisizer::resize(positive_ranked[l], num_samples);
+                const auto num_profiles = currefout.num_profiles[l];
+                sanisizer::resize(negative_ranked[l], num_profiles);
+                sanisizer::resize(positive_ranked[l], num_profiles);
             }
 
             train_integrated_per_reference_simple<true, Value_>(
@@ -411,10 +394,10 @@ TrainedIntegrated<Index_> train_integrated(const std::vector<TrainIntegratedInpu
                 positive_ranked
             );
 
+            currefout.sparse.emplace(sanisizer::as_size_type<I<decltype(*(currefout.sparse))> >(nlabels));
             for (I<decltype(nlabels)> l = 0; l < nlabels; ++l) {
                 auto& curlabout = (*(currefout.sparse))[l];
-                const auto num_samples = samples_per_label[l];
-                curlabout.num_samples = num_samples;
+                const auto num_profiles = currefout.num_profiles[l];
 
                 I<decltype(curlabout.negative_ranked.size())> num_neg = 0;
                 for (const auto& x : negative_ranked[l]) {
@@ -427,7 +410,7 @@ TrainedIntegrated<Index_> train_integrated(const std::vector<TrainIntegratedInpu
                 }
 
                 curlabout.negative_ranked.reserve(num_neg);
-                curlabout.negative_indptrs.reserve(sanisizer::sum<I<decltype(curlabout.negative_indptrs.size())> >(num_samples, 1));
+                curlabout.negative_indptrs.reserve(sanisizer::sum<I<decltype(curlabout.negative_indptrs.size())> >(num_profiles, 1));
                 curlabout.negative_indptrs.push_back(0);
                 for (const auto& x : negative_ranked[l]) {
                     curlabout.negative_ranked.insert(curlabout.negative_ranked.end(), x.begin(), x.end());
@@ -435,7 +418,7 @@ TrainedIntegrated<Index_> train_integrated(const std::vector<TrainIntegratedInpu
                 }
 
                 curlabout.positive_ranked.reserve(num_pos);
-                curlabout.positive_indptrs.reserve(sanisizer::sum<I<decltype(curlabout.positive_indptrs.size())> >(num_samples, 1));
+                curlabout.positive_indptrs.reserve(sanisizer::sum<I<decltype(curlabout.positive_indptrs.size())> >(num_profiles, 1));
                 curlabout.positive_indptrs.push_back(0);
                 for (const auto& x : positive_ranked[l]) {
                     curlabout.positive_ranked.insert(curlabout.positive_ranked.end(), x.begin(), x.end());
@@ -446,8 +429,7 @@ TrainedIntegrated<Index_> train_integrated(const std::vector<TrainIntegratedInpu
         } else {
             auto out_ranked = sanisizer::create<std::vector<std::vector<RankedVector<Index_, Index_> > > >(nlabels);
             for (I<decltype(nlabels)> l = 0; l < nlabels; ++l) {
-                const auto num_samples = samples_per_label[l];
-                sanisizer::resize(out_ranked[l], num_samples);
+                sanisizer::resize(out_ranked[l], currefout.num_profiles[l]);
             }
 
             train_integrated_per_reference_simple<false, Value_>(
@@ -460,10 +442,10 @@ TrainedIntegrated<Index_> train_integrated(const std::vector<TrainIntegratedInpu
                 true
             );
 
+            currefout.dense.emplace(sanisizer::as_size_type<I<decltype(*(currefout.dense))> >(nlabels));
             for (I<decltype(nlabels)> l = 0; l < nlabels; ++l) {
                 auto& curlabout = (*(currefout.dense))[l];
-                curlabout.num_samples = samples_per_label[l];
-                curlabout.all_ranked.reserve(sanisizer::product<I<decltype(curlabout.all_ranked.size())> >(universe.size(), curlabout.num_samples));
+                curlabout.all_ranked.reserve(sanisizer::product<I<decltype(curlabout.all_ranked.size())> >(universe.size(), currefout.num_profiles[l]));
                 for (const auto& x : out_ranked[l]) {
                     curlabout.all_ranked.insert(curlabout.all_ranked.end(), x.begin(), x.end());
                 }
@@ -471,7 +453,7 @@ TrainedIntegrated<Index_> train_integrated(const std::vector<TrainIntegratedInpu
         }
     }
 
-    return TrainedIntegrated<Index_>(test_nrow, std::move(universe), std::move(references));
+    return TrainedIntegrated<Index_>(ngenes, std::move(universe), std::move(references));
 }
 
 }

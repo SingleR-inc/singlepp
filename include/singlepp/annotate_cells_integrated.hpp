@@ -26,7 +26,7 @@ template<typename Index_, typename Float_>
 struct PrecomputedIntegratedDetails {
     Index_ num_universe;
     bool any_dense = false, any_sparse = false;
-    Index_ max_num_samples = 0;
+    Index_ max_num_profiles = 0;
     std::vector<std::vector<PrecomputedQuantileDetails<Index_, Float_> > > quantile_details;
 };
 
@@ -36,27 +36,22 @@ PrecomputedIntegratedDetails<Index_, Float_> precompute_integrated_details(const
     output.num_universe = trained.subset().size(); // safety of cast is implicit as universe is a subset of all rows in the various tatami::Matrix objects.
 
     const auto& refs = trained.references();
-    sanisizer::reserve(output.quantile_details, refs.size());
+    output.quantile_details.reserve(refs.size());
 
     for (const auto& ref : refs) {
         output.quantile_details.emplace_back();
         auto& qdeets = output.quantile_details.back();
 
+        qdeets.reserve(ref.num_profiles.size());
+        for (const auto np : ref.num_profiles) {
+            output.max_num_profiles = std::max(output.max_num_profiles, np);
+            qdeets.push_back(precompute_quantile_details(np, quantile));
+        }
+
         if (ref.sparse.has_value()) {
             output.any_sparse = true;
-            sanisizer::reserve(qdeets, ref.sparse->size());
-            for (const auto& lab : *(ref.sparse)) {
-                output.max_num_samples = std::max(output.max_num_samples, lab.num_samples);
-                qdeets.push_back(precompute_quantile_details(lab.num_samples, quantile));
-            }
-
         } else {
             output.any_dense = true;
-            sanisizer::reserve(qdeets, ref.dense->size());
-            for (const auto& lab : *(ref.dense)) {
-                output.max_num_samples = std::max(output.max_num_samples, lab.num_samples);
-                qdeets.push_back(precompute_quantile_details(lab.num_samples, quantile));
-            }
         }
     }
 
@@ -106,7 +101,7 @@ public:
             my_scaled_query_dense.emplace(sanisizer::cast<I<decltype(my_scaled_query_dense->size())> >(my_num_universe));
         }
 
-        sanisizer::reserve(my_all_l2, details.max_num_samples);
+        sanisizer::reserve(my_all_l2, details.max_num_profiles);
     }
 
 private:
@@ -141,17 +136,8 @@ private:
 
             const auto curassigned = assigned[ref_index][query_index];
             const auto& curref = references[ref_index];
-
-            if (curref.sparse.has_value()) {
-                const auto& curmarkers = (*(curref.sparse))[curassigned].markers;
-                for (const auto& x : curmarkers) {
-                    my_remapper.add(x);
-                }
-            } else {
-                const auto& curmarkers = (*(curref.dense))[curassigned].markers;
-                for (const auto& x : curmarkers) {
-                    my_remapper.add(x);
-                }
+            for (const auto& x : curref.markers[curassigned]) {
+                my_remapper.add(x);
             }
         }
 
@@ -199,11 +185,12 @@ private:
 
             const auto& curref = references[ref_index];
             const auto curassigned = assigned[ref_index][query_index];
+            const auto num_profiles = curref.num_profiles[curassigned];
             my_all_l2.clear();
 
             if (curref.sparse.has_value()) {
                 const auto& curlab = (*(curref.sparse))[curassigned];
-                for (I<decltype(curlab.num_samples)> s = 0; s < curlab.num_samples; ++s) {
+                for (I<decltype(num_profiles)> s = 0; s < num_profiles; ++s) {
                     my_subset_ref.clear();
                     auto nStart = curlab.negative_ranked.begin();
                     my_remapper.remap(nStart + curlab.negative_indptrs[s], nStart + curlab.negative_indptrs[s + 1], my_subset_ref);
@@ -226,7 +213,7 @@ private:
 
             } else {
                 const auto& curlab = (*(curref.dense))[curassigned];
-                for (I<decltype(curlab.num_samples)> s = 0; s < curlab.num_samples; ++s) {
+                for (I<decltype(num_profiles)> s = 0; s < num_profiles; ++s) {
                     my_subset_ref.clear();
                     auto refstart = curlab.all_ranked.begin() + sanisizer::product_unsafe<std::size_t>(s, my_num_universe);
                     auto refend = refstart + my_num_universe;
@@ -388,7 +375,7 @@ void annotate_cells_integrated(
     Float_* delta,
     int num_threads
 ) {
-    if (!sanisizer::is_equal(test.nrow(), trained.test_nrow())) {
+    if (!sanisizer::is_equal(test.nrow(), trained.num_genes())) {
         throw std::runtime_error("number of rows in 'test' do not match up with those expected by 'trained'");
     }
 

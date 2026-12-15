@@ -32,35 +32,63 @@ TEST_P(ClassifySingleSimpleTest, Simple) {
 
     auto markers = mock_pairwise_markers<int>(nlabels, top, ngenes, /* seed = */ base_seed + 789); 
 
-    // Performing classification without fine-tuning for a reference comparison.
+    // Checking the methods of the trained object.
     singlepp::TrainSingleOptions bopt;
     auto trained = singlepp::train_single(*refs, labels.data(), markers, bopt);
-    EXPECT_EQ(trained.test_nrow(), 200);
+    {
+        EXPECT_EQ(trained.num_genes(), ngenes);
+        EXPECT_EQ(trained.num_labels(), nlabels);
+        const auto& processed_subset = trained.subset();
+        EXPECT_GT(processed_subset.size(), 0); // there had better be at least one gene here.
+        EXPECT_LE(processed_subset.size(), ngenes);
 
+        std::vector<char> used(processed_subset.size());
+        const auto& processed_markers = trained.markers();
+        for (std::size_t l = 0; l < nlabels; ++l) {
+            for (std::size_t l2 = 0; l2 < nlabels; ++l2) {
+                std::vector<int> remarkers;
+                for (auto p : processed_markers[l][l2]) {
+                    remarkers.push_back(processed_subset[p]);
+                    used[p] = true;
+                }
+                EXPECT_EQ(remarkers, markers[l][l2]);
+            }
+            size_t nsamples = 0;
+            for (auto l0 : labels) {
+                nsamples += sanisizer::is_equal(l, l0);
+            }
+            EXPECT_EQ(nsamples, trained.num_profiles(l));
+        }
+        for (auto u : used) {
+            EXPECT_TRUE(u);
+        }
+    }
+
+    // Performing classification without fine-tuning for a reference comparison.
     singlepp::ClassifySingleOptions<double> copt;
     copt.fine_tune = false;
     copt.quantile = quantile;
     auto output = singlepp::classify_single<int>(*mat, trained, copt);
+    {
+        auto adj_markers = markers;
+        auto subset = singlepp::subset_to_markers<int>(ngenes, adj_markers);
+        auto naive = naive_method(nlabels, labels, refs, mat, subset, quantile);
 
-    // Implementing the reference score calculation.
-    auto original_markers = markers;
-    auto subset = singlepp::subset_to_markers<int>(ngenes, markers);
-    auto naive = naive_method(nlabels, labels, refs, mat, subset, quantile);
-
-    const int NC = mat->ncol();
-    for (int c = 0; c < NC; ++c) {
-        EXPECT_EQ(naive.best[c], output.best[c]);
-        EXPECT_EQ(naive.delta[c], output.delta[c]);
-        EXPECT_GT(output.delta[c], 0);
-        for (size_t r = 0; r < nlabels; ++r) {
-            EXPECT_EQ(naive.scores[r][c], output.scores[r][c]);
+        const int NC = mat->ncol();
+        for (int c = 0; c < NC; ++c) {
+            EXPECT_EQ(naive.best[c], output.best[c]);
+            EXPECT_EQ(naive.delta[c], output.delta[c]);
+            EXPECT_GT(output.delta[c], 0);
+            for (size_t r = 0; r < nlabels; ++r) {
+                EXPECT_EQ(naive.scores[r][c], output.scores[r][c]);
+            }
         }
     }
 
     // Same result with multiple threads.
     {
         bopt.num_threads = 3;
-        auto ptrained = singlepp::train_single(*refs, labels.data(), original_markers, bopt);
+        auto ptrained = singlepp::train_single(*refs, labels.data(), markers, bopt);
         copt.num_threads = 3;
         auto poutput = singlepp::classify_single<int>(*mat, ptrained, copt);
 
